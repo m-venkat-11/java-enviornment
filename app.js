@@ -427,15 +427,35 @@ public class Main {
   };
 
   // ---------- Resizable Splitters & Layout ----------
+  function clampArenaWidths() {
+    if (window.innerWidth <= 960) return;
+    const sidebar = document.getElementById("sidebar");
+    const probWrap = document.getElementById("problemWrap");
+    const savedLayout = safeParse(STORAGE_KEYS.layout, {});
+    const vw = window.innerWidth;
+    const minEditorW = Math.min(460, Math.round(vw * 0.4));
+
+    if (savedLayout.sidebarW) {
+      const maxSide = Math.max(180, Math.min(340, Math.round(vw * 0.23)));
+      sidebar.style.width = Math.max(180, Math.min(maxSide, savedLayout.sidebarW)) + "px";
+    }
+    if (savedLayout.problemW) {
+      const sideW = sidebar.classList.contains("collapsed") ? 0 : sidebar.getBoundingClientRect().width;
+      const maxProb = Math.max(240, vw - sideW - minEditorW - 12);
+      probWrap.style.width = Math.max(240, Math.min(maxProb, savedLayout.problemW)) + "px";
+    }
+  }
+
   function initSplitters() {
     const sidebar = document.getElementById("sidebar");
     const probWrap = document.getElementById("problemWrap");
     const consolePane = document.getElementById("consolePane");
     const savedLayout = safeParse(STORAGE_KEYS.layout, {});
 
-    if (savedLayout.sidebarW) sidebar.style.width = savedLayout.sidebarW + "px";
-    if (savedLayout.problemW) probWrap.style.width = savedLayout.problemW + "px";
-    if (savedLayout.consoleH) consolePane.style.height = savedLayout.consoleH + "px";
+    clampArenaWidths();
+    if (savedLayout.consoleH) {
+      consolePane.style.height = Math.max(140, Math.min(window.innerHeight * 0.7, savedLayout.consoleH)) + "px";
+    }
 
     function bindDrag(splitterId, onMove) {
       const el = document.getElementById(splitterId);
@@ -471,11 +491,13 @@ public class Main {
     }
 
     bindDrag("splitLeft", (dx, _dy, initSide) => {
-      sidebar.style.width = Math.max(210, Math.min(460, initSide + dx)) + "px";
+      const maxSide = Math.max(180, Math.min(360, window.innerWidth - probWrap.getBoundingClientRect().width - 360));
+      sidebar.style.width = Math.max(180, Math.min(maxSide, initSide + dx)) + "px";
     });
     bindDrag("splitMid", (dx, _dy, _initSide, initProb) => {
-      const maxW = window.innerWidth * 0.6;
-      probWrap.style.width = Math.max(260, Math.min(maxW, initProb + dx)) + "px";
+      const sideW = sidebar.classList.contains("collapsed") ? 0 : sidebar.getBoundingClientRect().width;
+      const maxW = Math.max(240, window.innerWidth - sideW - 360);
+      probWrap.style.width = Math.max(240, Math.min(maxW, initProb + dx)) + "px";
     });
     bindDrag("splitConsole", (_dx, dy, _s, _p, initCons) => {
       const maxH = window.innerHeight * 0.72;
@@ -1537,7 +1559,7 @@ public class __JudgeRunner {
     for (const p of probs) counts[p.topic] = (counts[p.topic] || 0) + 1;
     const tf = document.getElementById("topicFilter");
     const prev = tf.value || "ALL";
-    tf.innerHTML = `<option value="ALL">All Topics (${probs.length})</option>` +
+    tf.innerHTML = `<option value="ALL">All Topics</option>` +
       Object.keys(counts)
         .sort()
         .map((t) => `<option value="${esc(t)}">${esc(t)} (${counts[t]})</option>`)
@@ -2814,6 +2836,7 @@ public class __JudgeRunner {
   });
 
   window.addEventListener("resize", () => {
+    clampArenaWidths();
     if (cmEditor) cmEditor.refresh();
     if (pgEditor) pgEditor.refresh();
   });

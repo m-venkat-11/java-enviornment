@@ -121,9 +121,9 @@
         <button onclick="loadSolution()" title="Load reference Java solution">Solution</button>
         <button id="btnMaxEditor" class="icon-btn" onclick="toggleMaximizeEditor()" title="Maximize/Restore Editor">⛶</button>
       </div>
-      <div class="tb-group">
+      <div class="tb-group tb-actions">
         <button id="btnRun" class="btn-run" onclick="runAction('custom')" title="Compile &amp; Run with Custom Input (Ctrl+Enter)">▶ Run</button>
-        <button id="btnTest" class="btn-test" onclick="runAction('sample')" title="Test Sample &amp; Custom Cases (Ctrl+Shift+Enter)">🧪 Test Cases</button>
+        <button id="btnTest" class="btn-test" onclick="runAction('sample')" title="Test Sample &amp; Custom Cases (Ctrl+Shift+Enter)">🧪 Test</button>
         <button id="btnSubmit" class="btn-submit" onclick="runAction('submit')" title="Submit against ALL Sample + Hidden Cases (Ctrl+Alt+Enter)">🚀 Submit</button>
       </div>
     </div>
@@ -214,8 +214,8 @@
         <button onclick="pgDownloadJava()" title="Download .java source file">⬇ .java</button>
         <button onclick="pgResetCurrentFile()" title="Reset file to Hello World template">Reset</button>
       </div>
-      <div class="tb-group">
-        <span style="font-size:11.5px;color:var(--muted);">Ctrl+Enter to Run</span>
+      <div class="tb-group tb-actions">
+        <span style="font-size:11.5px;color:var(--muted);">Ctrl+Enter</span>
         <button id="btnPgRun" class="btn-submit" onclick="runPlayground()" title="Compile &amp; Run Java Program (Ctrl+Enter)">▶ Run Code</button>
       </div>
     </div>
