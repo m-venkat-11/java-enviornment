@@ -137,6 +137,7 @@ public class Main {
     pgActive: "jf_pg_active_v1",
     pgLayout: "jf_pg_layout_v1",
     appMode: "jf_app_mode_v1",
+    autoClose: "jf_autoclose_v1",
     codePrefix: "jj_code_v2_",
     legacySolved: "he40_solved",
     legacyExtra: "he40_extra_tc",
@@ -172,6 +173,7 @@ public class Main {
   });
 
   let currentTheme = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
+  let autoCloseEnabled = localStorage.getItem(STORAGE_KEYS.autoClose) !== "false";
   let editorFontSize = parseInt(localStorage.getItem(STORAGE_KEYS.fontSize) || "13.5", 10);
   if (!Number.isFinite(editorFontSize)) editorFontSize = 13.5;
 
@@ -334,6 +336,102 @@ public class Main {
     applyFontSize();
   };
 
+  const BRACKET_PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
+
+  function updateAutoCloseButtons() {
+    ["btnAutoCloseArena", "btnAutoClosePg"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.classList.toggle("active-toggle", autoCloseEnabled);
+      btn.title = autoCloseEnabled
+        ? "Auto-Close Brackets & Quotes: ON (click to turn off)"
+        : "Auto-Close Brackets & Quotes: OFF (click to turn on)";
+    });
+  }
+
+  window.toggleAutoClose = function () {
+    autoCloseEnabled = !autoCloseEnabled;
+    localStorage.setItem(STORAGE_KEYS.autoClose, String(autoCloseEnabled));
+    updateAutoCloseButtons();
+    showToast(`Auto-close brackets: ${autoCloseEnabled ? "ON" : "OFF"}`);
+  };
+
+  function attachSmartBrackets(cm) {
+    cm.on("beforeChange", (inst, change) => {
+      if (!autoCloseEnabled || change.origin !== "+input" || change.text.length !== 1) return;
+      const ch = change.text[0];
+      const closeCh = BRACKET_PAIRS[ch];
+      if (!closeCh) return;
+
+      // Surround selected text cleanly
+      if (change.from.line !== change.to.line || change.from.ch !== change.to.ch) {
+        const selected = inst.getRange(change.from, change.to);
+        if (selected.length > 0 && !selected.includes("\n")) {
+          change.update(change.from, change.to, [ch + selected + closeCh], "+autoclose-wrap");
+        }
+        return;
+      }
+
+      const nextChar = inst.getRange(change.to, { line: change.to.line, ch: change.to.ch + 1 });
+      const prevChar = change.from.ch > 0
+        ? inst.getRange({ line: change.from.line, ch: change.from.ch - 1 }, change.from)
+        : "";
+
+      if ((ch === '"' || ch === "'") && (/[A-Za-z0-9_\\]/.test(prevChar) || nextChar === ch)) {
+        return;
+      }
+      if (nextChar === "" || /^[\s)\]},;]$/.test(nextChar)) {
+        change.update(change.from, change.to, [ch + closeCh], "+autoclose");
+      }
+    });
+
+    cm.on("change", (inst, change) => {
+      if (change.origin === "+autoclose" && change.text.length === 1 && change.text[0].length === 2) {
+        inst.setCursor({ line: change.from.line, ch: change.from.ch + 1 });
+      }
+    });
+
+    cm.on("keydown", (inst, e) => {
+      if (!autoCloseEnabled || e.ctrlKey || e.metaKey || e.altKey) return;
+      const ch = e.key;
+      if (ch !== ")" && ch !== "]" && ch !== "}" && ch !== '"' && ch !== "'") return;
+      if (inst.somethingSelected()) return;
+      const cur = inst.getCursor();
+      const nextChar = inst.getRange(cur, { line: cur.line, ch: cur.ch + 1 });
+      if (nextChar === ch) {
+        e.preventDefault();
+        inst.setCursor({ line: cur.line, ch: cur.ch + 1 });
+      }
+    });
+  }
+
+  function smartEnterHandler(cm) {
+    if (cm.somethingSelected()) return CodeMirror.Pass;
+    const cur = cm.getCursor();
+    const line = cm.getLine(cur.line);
+    if (cur.ch > 0 && cur.ch < line.length && line[cur.ch - 1] === "{" && line[cur.ch] === "}") {
+      const baseIndent = (line.match(/^\s*/) || [""])[0];
+      const innerIndent = baseIndent + "    ";
+      cm.operation(() => {
+        cm.replaceRange("\n" + innerIndent + "\n" + baseIndent, cur, cur, "+smartenter");
+        cm.setCursor({ line: cur.line + 1, ch: innerIndent.length });
+      });
+      return;
+    }
+    return CodeMirror.Pass;
+  }
+
+  function smartBackspaceHandler(cm) {
+    if (!autoCloseEnabled || cm.somethingSelected()) return CodeMirror.Pass;
+    const cur = cm.getCursor();
+    const line = cm.getLine(cur.line);
+    if (cur.ch > 0 && cur.ch < line.length && BRACKET_PAIRS[line[cur.ch - 1]] === line[cur.ch]) {
+      cm.replaceRange("", { line: cur.line, ch: cur.ch - 1 }, { line: cur.line, ch: cur.ch + 1 }, "+delete");
+      return;
+    }
+    return CodeMirror.Pass;
+  }
+
   function initEditor() {
     const ta = document.getElementById("fallbackCode");
     if (typeof CodeMirror !== "undefined") {
@@ -342,12 +440,17 @@ public class Main {
         theme: currentTheme === "dark" ? "dracula" : "eclipse",
         lineNumbers: true,
         matchBrackets: true,
-        autoCloseBrackets: true,
+        electricChars: false,
+        spellcheck: false,
+        autocorrect: false,
+        autocapitalize: false,
         styleActiveLine: true,
         indentUnit: 4,
         tabSize: 4,
         indentWithTabs: false,
         extraKeys: {
+          "Enter": smartEnterHandler,
+          "Backspace": smartBackspaceHandler,
           "Ctrl-Enter": () => runAction("custom"),
           "Cmd-Enter": () => runAction("custom"),
           "Ctrl-Shift-Enter": () => runAction("sample"),
@@ -356,6 +459,7 @@ public class Main {
           "Cmd-Alt-Enter": () => runAction("submit")
         }
       });
+      attachSmartBrackets(cmEditor);
       cmEditor.on("change", () => {
         clearErrorMarkers();
         const code = cmEditor.getValue();
@@ -2631,16 +2735,22 @@ public class __JudgeRunner {
         theme: currentTheme === "dark" ? "dracula" : "eclipse",
         lineNumbers: true,
         matchBrackets: true,
-        autoCloseBrackets: true,
+        electricChars: false,
+        spellcheck: false,
+        autocorrect: false,
+        autocapitalize: false,
         styleActiveLine: true,
         indentUnit: 4,
         tabSize: 4,
         indentWithTabs: false,
         extraKeys: {
+          "Enter": smartEnterHandler,
+          "Backspace": smartBackspaceHandler,
           "Ctrl-Enter": () => runPlayground(),
           "Cmd-Enter": () => runPlayground()
         }
       });
+      attachSmartBrackets(pgEditor);
       pgEditor.on("change", () => {
         clearPgErrorMarkers();
         const code = pgEditor.getValue();
@@ -2842,6 +2952,7 @@ public class __JudgeRunner {
   });
 
   applyTheme(currentTheme);
+  updateAutoCloseButtons();
   initEditor();
   initPgEditor();
   initSplitters();

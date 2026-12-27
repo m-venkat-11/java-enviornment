@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
 
@@ -116,9 +116,10 @@
         <span id="fileBadge" class="file-badge">Main.java</span>
         <button class="icon-btn" onclick="changeFontSize(-1)" title="Decrease Font Size">A-</button>
         <button class="icon-btn" onclick="changeFontSize(1)" title="Increase Font Size">A+</button>
+        <button id="btnAutoCloseArena" class="icon-btn active-toggle" onclick="toggleAutoClose()" title="Toggle Auto-Close Brackets &amp; Quotes">{}</button>
         <button onclick="copyEditorCode()" title="Copy Code">Copy</button>
         <button onclick="resetCode()" title="Reset to starter template">Reset</button>
-        <button onclick="loadSolution()" title="Load reference Java solution">Solution</button>
+        <button onclick="loadSolution()" title="Load reference Java solution">Sol</button>
         <button id="btnMaxEditor" class="icon-btn" onclick="toggleMaximizeEditor()" title="Maximize/Restore Editor">⛶</button>
       </div>
       <div class="tb-group tb-actions">
@@ -147,7 +148,7 @@
 
       <div id="cbodyVerdict" class="console-body">
         <div class="verdict-banner info">
-          <span>Ready — Click <b>▶ Run</b> for custom stdin, <b>🧪 Test Cases</b> for sample cases, or <b>🚀 Submit</b> for full judging.</span>
+          <span>Ready — Click <b>▶ Run</b> for custom stdin, <b>🧪 Test</b> for sample cases, or <b>🚀 Submit</b> for full judging.</span>
         </div>
       </div>
 
@@ -210,6 +211,7 @@
         <span id="pgFileBadge" class="file-badge">Main.java</span>
         <button class="icon-btn" onclick="changeFontSize(-1)" title="Decrease Font Size">A-</button>
         <button class="icon-btn" onclick="changeFontSize(1)" title="Increase Font Size">A+</button>
+        <button id="btnAutoClosePg" class="icon-btn active-toggle" onclick="toggleAutoClose()" title="Toggle Auto-Close Brackets &amp; Quotes">{}</button>
         <button onclick="pgCopyCode()" title="Copy Java Code">Copy</button>
         <button onclick="pgDownloadJava()" title="Download .java source file">⬇ .java</button>
         <button onclick="pgResetCurrentFile()" title="Reset file to Hello World template">Reset</button>
@@ -494,12 +496,11 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="problems.js"></script>
+<script src="problems.js?v=5"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
