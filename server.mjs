@@ -83,9 +83,13 @@ function discoverJdk() {
 const JDK = discoverJdk();
 
 function detectEntryClass(code) {
-  const pub = code.match(/\bpublic\s+(?:final\s+)?class\s+([A-Za-z_][A-Za-z0-9_]*)/);
+  const cleaned = String(code || "")
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/\/\/[^\r\n]*/g, " ")
+    .replace(/"(?:\\.|[^"\\])*"/g, '""');
+  const pub = cleaned.match(/\bpublic\s+(?:final\s+)?class\s+([A-Za-z_][A-Za-z0-9_]*)/);
   if (pub) return pub[1];
-  const anyCls = code.match(/\bclass\s+([A-Za-z_][A-Za-z0-9_]*)/);
+  const anyCls = cleaned.match(/\bclass\s+([A-Za-z_][A-Za-z0-9_]*)/);
   return anyCls ? anyCls[1] : "Main";
 }
 

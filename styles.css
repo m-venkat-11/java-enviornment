@@ -527,8 +527,14 @@ textarea.code-input:focus { border-color: var(--accent); }
 }
 .toast.show { opacity: 1; transform: translateY(0); }
 
+@media (max-width: 1180px) {
+  .sub-tag { display: none; }
+  .topbar { padding: 0 10px; gap: 8px; }
+  .topbar button { padding: 5px 8px; font-size: 12px; }
+}
 @media (max-width: 960px) {
   body { overflow: auto; height: auto; }
+  .header-center { display: none; }
   .workspace { flex-direction: column; }
   .sidebar { width: 100% !important; max-width: none; max-height: 260px; }
   .problem-pane-wrap { width: 100% !important; min-width: 0; max-height: 450px; }

@@ -141,9 +141,13 @@ public class Main {
   }
 
   function detectEntryClass(code) {
-    const pub = code.match(/\bpublic\s+(?:final\s+)?class\s+([A-Za-z_][A-Za-z0-9_]*)/);
+    const cleaned = String(code || "")
+      .replace(/\/\*[\s\S]*?\*\//g, " ")
+      .replace(/\/\/[^\r\n]*/g, " ")
+      .replace(/"(?:\\.|[^"\\])*"/g, '""');
+    const pub = cleaned.match(/\bpublic\s+(?:final\s+)?class\s+([A-Za-z_][A-Za-z0-9_]*)/);
     if (pub) return pub[1];
-    const anyCls = code.match(/\bclass\s+([A-Za-z_][A-Za-z0-9_]*)/);
+    const anyCls = cleaned.match(/\bclass\s+([A-Za-z_][A-Za-z0-9_]*)/);
     return anyCls ? anyCls[1] : "Main";
   }
 
@@ -2030,12 +2034,18 @@ public class __JudgeRunner {
       }
 
       let filled = 0;
-      let mismatches = 0;
+      let updated = 0;
+      const runErrors = [];
       outcome.results.forEach((r, idx) => {
         const meta = allInputs[idx];
         const targetArr = meta.kind === "sample" ? studioSamples : studioHidden;
-        if (r.status === "TLE" || r.status === "RUNTIME_ERROR") {
-          mismatches++;
+        const label = `${meta.kind === "sample" ? "Sample" : "Hidden"} #${meta.i + 1}`;
+        if (r.status === "TLE") {
+          runErrors.push(`${label}: Time Limit Exceeded (${r.time_ms} ms)`);
+          return;
+        }
+        if (r.status === "RUNTIME_ERROR") {
+          runErrors.push(`${label}: Runtime Error${r.stderr ? " (" + r.stderr.split("\n")[0] + ")" : ""}`);
           return;
         }
         const curExp = (targetArr[meta.i].expected || "").trim();
@@ -2044,12 +2054,17 @@ public class __JudgeRunner {
           filled++;
         } else if (normalizeOut(curExp) !== normalizeOut(r.output)) {
           targetArr[meta.i].expected = r.output;
-          mismatches++;
+          updated++;
         }
       });
 
       renderStudioCaseLists();
-      showToast(`Verified ${allInputs.length} case(s): ${filled} filled, ${mismatches} updated/re-synced`);
+      if (runErrors.length) {
+        errBox.textContent = runErrors[0];
+        showToast(`Verified ${allInputs.length} case(s): ${filled} filled, ${updated} updated, ${runErrors.length} error(s)`);
+      } else {
+        showToast(`Verified ${allInputs.length} case(s): ${filled} filled, ${updated} updated`);
+      }
     } catch (e) {
       errBox.textContent = "Verification failed: " + e.message;
     } finally {
@@ -2095,6 +2110,12 @@ public class __JudgeRunner {
   window.deleteCustomProblem = function (id) {
     if (!confirm(`Delete custom problem "${id}"? This cannot be undone.`)) return;
     customProblems = customProblems.filter((p) => p.id !== id);
+    delete solved[id];
+    delete attempted[id];
+    delete submissions[id];
+    delete extraTests[id];
+    delete notesMap[id];
+    localStorage.removeItem(STORAGE_KEYS.codePrefix + id);
     saveState();
     persistCustomProblemsRemote();
     refreshTopicsDropdown();
@@ -2212,10 +2233,34 @@ public class __JudgeRunner {
     }
   });
 
+  document.getElementById("customInput").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      runAction("custom");
+    }
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       ["modalSettingsBg", "modalStudioBg", "modalExportBg", "modalSubBg", "modalHelpBg"].forEach(closeModal);
+      return;
     }
+    const modalOpen = ["modalSettingsBg", "modalStudioBg", "modalExportBg", "modalSubBg", "modalHelpBg"].some(
+      (id) => document.getElementById(id).style.display === "grid"
+    );
+    if (!modalOpen && (e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      if (e.shiftKey) {
+        e.preventDefault();
+        runAction("sample");
+      } else if (e.altKey) {
+        e.preventDefault();
+        runAction("submit");
+      }
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (cmEditor) cmEditor.refresh();
   });
 
   applyTheme(currentTheme);
