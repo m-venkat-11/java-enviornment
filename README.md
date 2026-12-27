@@ -1,18 +1,21 @@
-# JavaJudge Pro — Online Java Compiler & Coding Environment
+# JavaForge — Online Java Compiler & Coding Arena
 
-A CodeChef / HackerEarth–style Java coding environment and online judge pre-loaded with **40 verified Matrices, Strings, and StringBuffer problems** (including both visible Sample cases and Hidden judging suites), plus a **Problem Studio** for creating and testing your own problems.
+**JavaForge** combines a standalone **Online Java Compiler** scratchpad with a CodeChef / HackerEarth–style **Practice Arena** pre-loaded with **40 verified Matrices, Strings, and StringBuffer problems** (including visible Sample cases and Hidden judging suites) plus a built-in **Problem Studio**.
 
-## Live Usage (GitHub Pages — Zero Setup)
+## Two Workspaces in One App
 
-Open the live GitHub Pages site (`https://m-venkat-11.github.io/java-enviornment/`) or open `index.html` directly:
+1. **⚡ Java Compiler (Standalone Playground):**
+   - Multi-tab scratchpad (`Main.java`, `+ New Program`, double-click tabs to rename)
+   - Built-in starter templates (Hello World, `Scanner` Input, 2D Matrix, Collections, OOP, Recursion)
+   - Dedicated `Input (stdin)` panel and terminal `Output` console with clickable compile error line-jump and `.java` file download
+2. **🏆 Practice Arena (40+ Problems & Problem Studio):**
+   - **▶ Run (`Ctrl+Enter`):** Compile and execute against custom `stdin`.
+   - **🧪 Test Cases (`Ctrl+Shift+Enter`):** Test against visible Sample Cases and Custom Test Cases with line-by-line output diffs.
+   - **🚀 Submit (`Ctrl+Alt+Enter`):** Judge against Sample + Hidden Test Cases, record Submissions history, and track progress (`AC`, `WA`, `CE`, `RE`, `TLE`).
+   - **+ Add Problem:** Design custom problems with Sample & Hidden test cases, verify/auto-fill outputs from a Reference Solution, and import/export JSON or `problems.js`.
 
-- **▶ Run (`Ctrl + Enter`)**: Compiles and executes your Java code against custom `stdin`.
-- **🧪 Test Cases (`Ctrl + Shift + Enter`)**: Tests against all visible Sample Cases and your Custom Test Cases with line-by-line output diffs.
-- **🚀 Submit (`Ctrl + Alt + Enter`)**: Evaluates against ALL Sample + Hidden Test Cases, records your submission history, and tracks progress (`AC`, `WA`, `CE`, `RE`, `TLE`).
-- **+ Add Problem**: Built-in **Problem Studio** to design new problems (Statement, Constraints, Difficulty, Time Limit, Starter Code, Sample Cases, Hidden Cases), auto-generate/verify expected outputs from your Reference Solution, and import/export JSON or `problems.js`.
+## Compiler Backends (Top Bar Status Pill)
 
-## Compiler Backends (Status Pill in Top Bar)
-
-1. **Cloud OpenJDK 25 (Default on GitHub Pages):** Powered by Codapi (`api.codapi.org`) using an in-memory `javax.tools.JavaCompiler` judge runner that compiles once per run, isolates each test case in its own `ClassLoader`, enforces time limits, and reports exact clickable line diagnostics (with automatic failover to Wandbox OpenJDK 22).
-2. **Local JDK Server (Optional Offline Mode):** Run `node server.mjs` (Node.js 18+ with zero npm dependencies) and open `http://localhost:8765` to compile and judge directly against your PC's installed JDK (`javac` + `java`) with isolated OS subprocesses and local persistence in `custom-problems.json`.
-3. **OnlineCompiler.io (Optional):** Java 25 cloud runner with a personal API key stored only in your browser `localStorage`.
+- **Cloud OpenJDK 25 (Default on GitHub Pages):** Powered by Codapi (`api.codapi.org`) using an in-memory `javax.tools.JavaCompiler` runner that compiles once per run, isolates each test case in its own `ClassLoader`, enforces time limits, and falls back to Wandbox OpenJDK 22 if needed.
+- **Local JDK Server (Optional Offline Mode):** Run `node server.mjs` (Node.js 18+ with zero dependencies) and open `http://localhost:8765` to compile directly with your PC's installed JDK (`javac` + `java`).
+- **OnlineCompiler.io (Optional):** Java 25 cloud runner with a personal API key stored only in your browser `localStorage`.

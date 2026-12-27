@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JavaJudge Pro — Online Java Compiler &amp; Coding Judge</title>
+<title>JavaForge — Online Java Compiler &amp; Coding Arena</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css" />
@@ -14,21 +14,25 @@
 <header class="topbar">
   <div class="brand-group">
     <button id="btnToggleSidebar" class="icon-btn" onclick="toggleSidebar()" title="Toggle Problem List">☰</button>
-    <div class="logo">J</div>
+    <div class="logo">JF</div>
     <div class="brand-text">
-      <h1>JavaJudge Pro</h1>
+      <h1>JavaForge</h1>
       <span id="totalBadge" class="sub-tag">40 Problems</span>
     </div>
+    <nav class="mode-switch" aria-label="Workspace Mode">
+      <button id="modeArenaBtn" class="mode-btn active" onclick="switchAppMode('arena')" title="Solve &amp; Submit Coding Problems">🏆 Practice Arena</button>
+      <button id="modeCompilerBtn" class="mode-btn" onclick="switchAppMode('compiler')" title="Standalone Online Java Compiler &amp; Scratchpad">⚡ Java Compiler</button>
+    </nav>
   </div>
 
-  <div class="header-center">
+  <div id="arenaHeaderNav" class="header-center">
     <button onclick="navigateProblem(-1)" title="Previous Problem">◀ Prev</button>
     <button onclick="navigateProblem(1)" title="Next Problem">Next ▶</button>
     <button onclick="pickRandomProblem()" title="Random Unsolved Problem">🎲 Random</button>
   </div>
 
   <div class="header-right">
-    <button class="btn-accent" onclick="openProblemStudio()" title="Create a new Java coding problem">+ Add Problem</button>
+    <button id="btnHeaderAddProb" class="btn-accent" onclick="openProblemStudio()" title="Create a new Java coding problem">+ Add Problem</button>
     <div id="enginePill" class="pill" onclick="openSettings()" title="Click to configure compiler backend">
       <span id="engineDot" class="dot"></span>
       <span id="engineText">Checking Compiler...</span>
@@ -38,6 +42,7 @@
   </div>
 </header>
 
+<!-- MODE 1: PRACTICE ARENA -->
 <div id="workspace" class="workspace">
   <!-- Left Sidebar -->
   <aside id="sidebar" class="sidebar">
@@ -181,6 +186,81 @@
   </section>
 </div>
 
+<!-- MODE 2: STANDALONE JAVA COMPILER / PLAYGROUND -->
+<div id="compilerWorkspace" class="compiler-workspace" style="display:none;">
+  <section id="pgEditorCol" class="pg-editor-col">
+    <div class="pg-file-bar">
+      <div id="pgFileTabs" class="pg-file-tabs"></div>
+      <div class="tb-group">
+        <button class="mini-btn" onclick="pgNewFile()" title="New Java Program Tab">+ New Program</button>
+        <select id="pgTemplateSelect" class="pg-select" onchange="pgLoadTemplate(this.value)" title="Load a starter Java snippet">
+          <option value="">Templates...</option>
+          <option value="hello">Hello World</option>
+          <option value="scanner">Scanner Input (stdin)</option>
+          <option value="matrix">2D Matrix Loop</option>
+          <option value="collections">ArrayList &amp; HashMap</option>
+          <option value="oop">OOP Classes &amp; Methods</option>
+          <option value="recursion">Recursion / Factorial</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="editor-toolbar">
+      <div class="tb-group">
+        <span id="pgFileBadge" class="file-badge">Main.java</span>
+        <button class="icon-btn" onclick="changeFontSize(-1)" title="Decrease Font Size">A-</button>
+        <button class="icon-btn" onclick="changeFontSize(1)" title="Increase Font Size">A+</button>
+        <button onclick="pgCopyCode()" title="Copy Java Code">Copy</button>
+        <button onclick="pgDownloadJava()" title="Download .java source file">⬇ .java</button>
+        <button onclick="pgResetCurrentFile()" title="Reset file to Hello World template">Reset</button>
+      </div>
+      <div class="tb-group">
+        <span style="font-size:11.5px;color:var(--muted);">Ctrl+Enter to Run</span>
+        <button id="btnPgRun" class="btn-submit" onclick="runPlayground()" title="Compile &amp; Run Java Program (Ctrl+Enter)">▶ Run Code</button>
+      </div>
+    </div>
+
+    <div class="editor-wrap">
+      <textarea id="pgFallbackCode" spellcheck="false"></textarea>
+    </div>
+  </section>
+
+  <div id="pgSplitMid" class="v-splitter" title="Drag to resize editor &amp; console"></div>
+
+  <section id="pgIoCol" class="pg-io-col">
+    <div id="pgStdinPane" class="pg-stdin-pane">
+      <div class="pg-panel-head">
+        <div class="tb-group">
+          <span>Input (stdin)</span>
+          <span class="hint" style="margin:0;">Read via Scanner / BufferedReader</span>
+        </div>
+        <button class="mini-btn" onclick="document.getElementById('pgStdin').value=''; pgSaveFiles();">Clear</button>
+      </div>
+      <textarea id="pgStdin" class="code-input pg-stdin-box" placeholder="Enter program input here (optional)...&#10;Example:&#10;Alice&#10;5"></textarea>
+    </div>
+
+    <div id="pgSplitIO" class="h-splitter" title="Drag to resize Input &amp; Output"></div>
+
+    <div class="pg-output-pane">
+      <div class="pg-panel-head">
+        <div class="tb-group">
+          <span>Output</span>
+          <span id="pgStatusChip" class="chip">Ready</span>
+        </div>
+        <div class="tb-group">
+          <button class="mini-btn" onclick="pgCopyOutput()">Copy Output</button>
+          <button class="mini-btn" onclick="pgClearOutput()">Clear</button>
+        </div>
+      </div>
+      <div id="pgOutputArea" class="pg-output-area">
+        <div class="verdict-banner info" style="margin-bottom:0;">
+          <span>Write any Java program on the left and click <b>▶ Run Code</b> (<code>Ctrl+Enter</code>) to compile &amp; see its output here.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
 <!-- Engine Settings Modal -->
 <div id="modalSettingsBg" class="modal-bg" onclick="if(event.target===this) closeModal('modalSettingsBg')">
   <div class="modal">
@@ -198,7 +278,7 @@
           <option value="onlinecompiler">OnlineCompiler.io Java 25 (Requires Free API Key)</option>
         </select>
         <div class="hint">
-          <b>Cloud OpenJDK 25</b> works immediately on GitHub Pages with real <code>javax.tools.JavaCompiler</code> diagnostics and isolated test-case execution.
+          <b>Cloud OpenJDK 25</b> works immediately on GitHub Pages with real <code>javax.tools.JavaCompiler</code> diagnostics and isolated execution.
           For offline / unlimited speed, start <code>node server.mjs</code> and choose <b>Local JDK Server</b>.
         </div>
       </div>
@@ -397,19 +477,17 @@
 <div id="modalHelpBg" class="modal-bg" onclick="if(event.target===this) closeModal('modalHelpBg')">
   <div class="modal">
     <div class="modal-head">
-      <h3>Shortcuts &amp; How It Works</h3>
+      <h3>JavaForge — Shortcuts &amp; Guide</h3>
       <button class="ghost icon-btn" onclick="closeModal('modalHelpBg')">✕</button>
     </div>
     <div class="modal-body">
-      <div class="sec-title" style="margin-top:0;">Workflow (CodeChef / HackerEarth Style)</div>
+      <div class="sec-title" style="margin-top:0;">Two Modes</div>
       <ul style="font-size:12.5px;color:var(--text-soft);padding-left:18px;line-height:1.6;">
-        <li><b>▶ Run</b> (<code>Ctrl + Enter</code>): Compiles and executes your Java code with whatever is in <b>Custom Input</b>.</li>
-        <li><b>🧪 Test Cases</b> (<code>Ctrl + Shift + Enter</code>): Tests your code against all Sample &amp; your Custom Test Cases and shows line-by-line diffs.</li>
-        <li><b>🚀 Submit</b> (<code>Ctrl + Alt + Enter</code>): Evaluates against ALL Sample + Hidden Test Cases, records submission history, and awards Accepted (✓).</li>
-        <li><b>+ Add Problem</b>: Design custom problems with Sample &amp; Hidden cases, verify outputs using a reference solution, and export/import anytime.</li>
+        <li><b>🏆 Practice Arena:</b> Solve 40+ problems with <b>▶ Run</b> (<code>Ctrl+Enter</code>), <b>🧪 Test Cases</b> (<code>Ctrl+Shift+Enter</code>), and <b>🚀 Submit</b> (<code>Ctrl+Alt+Enter</code>), plus <b>+ Add Problem</b> to design your own challenges.</li>
+        <li><b>⚡ Java Compiler:</b> Standalone Java scratchpad &amp; multi-file compiler with custom <code>stdin</code>, templates, <code>.java</code> download, and live terminal output (<code>Ctrl+Enter</code> to run).</li>
       </ul>
       <div class="sec-title">Local JDK Server (Optional Offline Mode)</div>
-      <p class="hint">Want native sub-second execution with your PC's JDK? Run <code>node server.mjs</code> in the repo directory and open <code>http://localhost:8765</code>.</p>
+      <p class="hint">Run <code>node server.mjs</code> in the repo directory and open <code>http://localhost:8765</code> to compile directly with your PC's installed JDK.</p>
     </div>
   </div>
 </div>

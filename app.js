@@ -1,4 +1,4 @@
-/* JavaJudge Pro — Client Judge Engine, Problem Studio, and IDE Controller */
+/* JavaForge — Online Java Compiler Playground & Coding Arena Controller */
 (function () {
   "use strict";
 
@@ -11,6 +11,114 @@ public class Main {
     }
 }
 `;
+
+  const PLAYGROUND_TEMPLATES = {
+    hello: {
+      code: `public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello from JavaForge!");
+        System.out.println("Java Version: " + System.getProperty("java.version"));
+    }
+}
+`,
+      stdin: ""
+    },
+    scanner: {
+      code: `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String name = sc.hasNextLine() ? sc.nextLine() : "Developer";
+        int n = sc.hasNextInt() ? sc.nextInt() : 5;
+        System.out.println("Welcome, " + name + "!");
+        for (int i = 1; i <= n; i++) {
+            System.out.println(i + "^2 = " + (i * i));
+        }
+    }
+}
+`,
+      stdin: "Venkat\n5"
+    },
+    matrix: {
+      code: `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int r = sc.nextInt(), c = sc.nextInt();
+        int[][] mat = new int[r][c];
+        int sum = 0;
+        for (int i = 0; i < r; i++) {
+            for (int j = 0; j < c; j++) {
+                mat[i][j] = sc.nextInt();
+                sum += mat[i][j];
+            }
+        }
+        System.out.println("Sum of " + r + "x" + c + " matrix = " + sum);
+    }
+}
+`,
+      stdin: "2 3\n1 2 3\n4 5 6"
+    },
+    collections: {
+      code: `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> langs = new ArrayList<>(List.of("Java", "Python", "C++", "Rust"));
+        Collections.sort(langs);
+        System.out.println("Sorted: " + langs);
+
+        Map<Character, Integer> freq = new LinkedHashMap<>();
+        for (char ch : "javaforge".toCharArray()) {
+            freq.put(ch, freq.getOrDefault(ch, 0) + 1);
+        }
+        System.out.println("Frequencies: " + freq);
+    }
+}
+`,
+      stdin: ""
+    },
+    oop: {
+      code: `class Student {
+    String name;
+    int score;
+    Student(String name, int score) {
+        this.name = name;
+        this.score = score;
+    }
+    String grade() {
+        return score >= 90 ? "A+" : score >= 75 ? "A" : "B";
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student("Aarav", 94);
+        System.out.println(s.name + " -> Grade " + s.grade());
+    }
+}
+`,
+      stdin: ""
+    },
+    recursion: {
+      code: `import java.util.*;
+
+public class Main {
+    static long fact(int n) {
+        return n <= 1 ? 1 : n * fact(n - 1);
+    }
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.hasNextInt() ? sc.nextInt() : 6;
+        System.out.println(n + "! = " + fact(n));
+    }
+}
+`,
+      stdin: "6"
+    }
+  };
 
   const BUILTIN_PROBLEMS = Array.isArray(window.PROBLEMS) ? window.PROBLEMS : [];
 
@@ -25,6 +133,10 @@ public class Main {
     theme: "jj_theme_v2",
     fontSize: "jj_font_size_v2",
     layout: "jj_layout_v2",
+    pgFiles: "jf_pg_files_v1",
+    pgActive: "jf_pg_active_v1",
+    pgLayout: "jf_pg_layout_v1",
+    appMode: "jf_app_mode_v1",
     codePrefix: "jj_code_v2_",
     legacySolved: "he40_solved",
     legacyExtra: "he40_extra_tc",
@@ -65,13 +177,37 @@ public class Main {
 
   let current = null;
   let cmEditor = null;
+  let pgEditor = null;
   let isRunning = false;
+  let pgIsRunning = false;
   let errLineHandles = [];
+  let pgErrLineHandles = [];
   let wandboxCompiler = "openjdk-jdk-22+36";
   let lastRunData = null;
+  let lastPgOutputText = "";
   let selectedCaseIdx = 0;
   let revealHiddenResults = false;
   let revealHiddenInDesc = false;
+
+  let appMode = location.hash === "#compiler"
+    ? "compiler"
+    : location.hash === "#arena"
+    ? "arena"
+    : localStorage.getItem(STORAGE_KEYS.appMode) || "arena";
+
+  let pgFiles = safeParse(STORAGE_KEYS.pgFiles, null);
+  if (!Array.isArray(pgFiles) || !pgFiles.length) {
+    pgFiles = [
+      {
+        id: "pg_1",
+        name: "Main.java",
+        code: PLAYGROUND_TEMPLATES.hello.code,
+        stdin: ""
+      }
+    ];
+  }
+  let pgActiveId = localStorage.getItem(STORAGE_KEYS.pgActive) || pgFiles[0].id;
+  if (!pgFiles.some((f) => f.id === pgActiveId)) pgActiveId = pgFiles[0].id;
 
   // Problem Studio state
   let studioEditOriginalId = null;
@@ -168,6 +304,9 @@ public class Main {
     if (cmEditor) {
       cmEditor.setOption("theme", theme === "dark" ? "dracula" : "eclipse");
     }
+    if (pgEditor) {
+      pgEditor.setOption("theme", theme === "dark" ? "dracula" : "eclipse");
+    }
   }
 
   window.toggleTheme = function () {
@@ -181,6 +320,12 @@ public class Main {
       cmEditor.refresh();
     } else {
       document.getElementById("fallbackCode").style.fontSize = editorFontSize + "px";
+    }
+    if (pgEditor) {
+      pgEditor.getWrapperElement().style.fontSize = editorFontSize + "px";
+      pgEditor.refresh();
+    } else {
+      document.getElementById("pgFallbackCode").style.fontSize = editorFontSize + "px";
     }
   }
 
@@ -888,6 +1033,7 @@ public class __JudgeRunner {
         time_ms: ms,
         input: c.input,
         output: outNorm,
+        rawOutput: data.program_output || "",
         stderr,
         expected: c.expected
       });
@@ -954,6 +1100,7 @@ public class __JudgeRunner {
         time_ms: ms,
         input: c.input,
         output: outNorm,
+        rawOutput: run.stdout || "",
         stderr,
         expected: c.expected
       });
@@ -1007,6 +1154,7 @@ public class __JudgeRunner {
         time_ms: r.time_ms ?? 0,
         input: c.input,
         output: outNorm,
+        rawOutput: r.stdout || "",
         stderr: (r.stderr || "").trim(),
         expected: c.expected
       };
@@ -2180,10 +2328,405 @@ public class __JudgeRunner {
 
   window.downloadProblemsJs = function () {
     const all = allProblems().map(({ isCustom, ...rest }) => rest);
-    const js = `// Verified dataset: ${all.length} JavaJudge problems with sample & hidden test suites\nwindow.PROBLEMS = ${JSON.stringify(all, null, 2)};\n`;
+    const js = `// Verified dataset: ${all.length} JavaForge problems with sample & hidden test suites\nwindow.PROBLEMS = ${JSON.stringify(all, null, 2)};\n`;
     downloadBlob("problems.js", js, "application/javascript");
     closeModal("modalExportBg");
     showToast(`Downloaded problems.js (${all.length} problems)`);
+  };
+
+  // ---------- Standalone Java Compiler (Playground Mode) ----------
+  function getActivePgFile() {
+    return pgFiles.find((f) => f.id === pgActiveId) || pgFiles[0];
+  }
+
+  window.pgSaveFiles = function () {
+    const active = getActivePgFile();
+    if (active) {
+      active.code = getPgCode();
+      active.stdin = document.getElementById("pgStdin").value;
+    }
+    localStorage.setItem(STORAGE_KEYS.pgFiles, JSON.stringify(pgFiles));
+    localStorage.setItem(STORAGE_KEYS.pgActive, pgActiveId);
+  };
+
+  function getPgCode() {
+    return pgEditor ? pgEditor.getValue() : document.getElementById("pgFallbackCode").value;
+  }
+
+  function setPgCode(val) {
+    clearPgErrorMarkers();
+    if (pgEditor) pgEditor.setValue(val);
+    else document.getElementById("pgFallbackCode").value = val;
+    updatePgFileBadge(val);
+  }
+
+  function updatePgFileBadge(code) {
+    const cls = detectEntryClass(code);
+    document.getElementById("pgFileBadge").textContent = cls + ".java";
+  }
+
+  function clearPgErrorMarkers() {
+    if (!pgEditor || !pgErrLineHandles.length) return;
+    for (const h of pgErrLineHandles) pgEditor.removeLineClass(h, "background", "cm-err-line");
+    pgErrLineHandles = [];
+  }
+
+  function highlightPgErrorLines(errors) {
+    clearPgErrorMarkers();
+    if (!pgEditor || !Array.isArray(errors)) return;
+    const count = pgEditor.lineCount();
+    for (const err of errors) {
+      const ln = parseInt(err.line, 10);
+      if (ln >= 1 && ln <= count) {
+        pgErrLineHandles.push(pgEditor.addLineClass(ln - 1, "background", "cm-err-line"));
+      }
+    }
+  }
+
+  window.jumpToPgLine = function (line, col) {
+    if (!pgEditor) return;
+    const ln = Math.max(0, (parseInt(line, 10) || 1) - 1);
+    const ch = Math.max(0, (parseInt(col, 10) || 1) - 1);
+    pgEditor.focus();
+    pgEditor.setCursor({ line: ln, ch });
+    pgEditor.scrollIntoView({ line: ln, ch }, 100);
+  };
+
+  function renderPgTabs() {
+    const container = document.getElementById("pgFileTabs");
+    container.innerHTML = pgFiles
+      .map(
+        (f) => `
+      <div class="pg-file-tab ${f.id === pgActiveId ? "active" : ""}" onclick="pgSelectFile('${esc(f.id)}')" ondblclick="pgRenameFile('${esc(f.id)}')" title="Click to switch, double-click to rename">
+        <span>${esc(f.name)}</span>
+        ${pgFiles.length > 1 ? `<span class="pg-tab-close" onclick="event.stopPropagation(); pgDeleteFile('${esc(f.id)}')" title="Close file">✕</span>` : ""}
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  window.pgSelectFile = function (id) {
+    pgSaveFiles();
+    pgActiveId = id;
+    localStorage.setItem(STORAGE_KEYS.pgActive, pgActiveId);
+    const f = getActivePgFile();
+    setPgCode(f.code || PLAYGROUND_TEMPLATES.hello.code);
+    document.getElementById("pgStdin").value = f.stdin || "";
+    renderPgTabs();
+  };
+
+  window.pgNewFile = function () {
+    pgSaveFiles();
+    let idx = pgFiles.length + 1;
+    while (pgFiles.some((f) => f.name === `Program${idx}.java`)) idx++;
+    const file = {
+      id: "pg_" + Date.now(),
+      name: `Program${idx}.java`,
+      code: PLAYGROUND_TEMPLATES.hello.code,
+      stdin: ""
+    };
+    pgFiles.push(file);
+    pgActiveId = file.id;
+    localStorage.setItem(STORAGE_KEYS.pgFiles, JSON.stringify(pgFiles));
+    localStorage.setItem(STORAGE_KEYS.pgActive, pgActiveId);
+    setPgCode(file.code);
+    document.getElementById("pgStdin").value = "";
+    renderPgTabs();
+  };
+
+  window.pgRenameFile = function (id) {
+    const f = pgFiles.find((x) => x.id === id);
+    if (!f) return;
+    const next = prompt("Rename program tab:", f.name);
+    if (!next || !next.trim()) return;
+    f.name = next.trim().endsWith(".java") ? next.trim() : next.trim() + ".java";
+    pgSaveFiles();
+    renderPgTabs();
+  };
+
+  window.pgDeleteFile = function (id) {
+    if (pgFiles.length <= 1) return;
+    const f = pgFiles.find((x) => x.id === id);
+    if (f && !confirm(`Delete "${f.name}"?`)) return;
+    pgFiles = pgFiles.filter((x) => x.id !== id);
+    if (pgActiveId === id) pgActiveId = pgFiles[0].id;
+    localStorage.setItem(STORAGE_KEYS.pgFiles, JSON.stringify(pgFiles));
+    localStorage.setItem(STORAGE_KEYS.pgActive, pgActiveId);
+    const active = getActivePgFile();
+    setPgCode(active.code);
+    document.getElementById("pgStdin").value = active.stdin || "";
+    renderPgTabs();
+  };
+
+  window.pgLoadTemplate = function (key) {
+    const sel = document.getElementById("pgTemplateSelect");
+    if (!key || !PLAYGROUND_TEMPLATES[key]) return;
+    const t = PLAYGROUND_TEMPLATES[key];
+    setPgCode(t.code);
+    document.getElementById("pgStdin").value = t.stdin || "";
+    pgSaveFiles();
+    sel.value = "";
+    showToast("Loaded Java template");
+  };
+
+  window.pgResetCurrentFile = function () {
+    const tmpl = PLAYGROUND_TEMPLATES.hello.code;
+    if (getPgCode().trim() !== tmpl.trim() && !confirm("Reset this program back to Hello World?")) return;
+    setPgCode(tmpl);
+    pgSaveFiles();
+  };
+
+  window.pgCopyCode = async function () {
+    try {
+      await navigator.clipboard.writeText(getPgCode());
+      showToast("Java code copied to clipboard");
+    } catch {
+      showToast("Could not copy automatically");
+    }
+  };
+
+  window.pgDownloadJava = function () {
+    const code = getPgCode();
+    const cls = detectEntryClass(code);
+    downloadBlob(`${cls}.java`, code, "text/x-java-source");
+    showToast(`Downloaded ${cls}.java`);
+  };
+
+  window.pgCopyOutput = async function () {
+    try {
+      await navigator.clipboard.writeText(lastPgOutputText || "");
+      showToast("Output copied to clipboard");
+    } catch {
+      showToast("Could not copy output");
+    }
+  };
+
+  window.pgClearOutput = function () {
+    lastPgOutputText = "";
+    document.getElementById("pgStatusChip").textContent = "Ready";
+    document.getElementById("pgStatusChip").className = "chip";
+    document.getElementById("pgOutputArea").innerHTML = `
+      <div class="verdict-banner info" style="margin-bottom:0;">
+        <span>Output cleared. Click <b>▶ Run Code</b> (<code>Ctrl+Enter</code>) to execute your Java program.</span>
+      </div>
+    `;
+  };
+
+  window.runPlayground = async function () {
+    if (pgIsRunning) return;
+    pgIsRunning = true;
+    clearPgErrorMarkers();
+    pgSaveFiles();
+
+    const btn = document.getElementById("btnPgRun");
+    const chip = document.getElementById("pgStatusChip");
+    const outArea = document.getElementById("pgOutputArea");
+    btn.disabled = true;
+    chip.className = "chip";
+    chip.textContent = "Compiling...";
+    outArea.innerHTML = `<div class="verdict-banner info" style="margin-bottom:0;"><span>⏳ Compiling and running Java program...</span></div>`;
+
+    const code = getPgCode();
+    const stdin = document.getElementById("pgStdin").value;
+
+    try {
+      const outcome = await compileAndRun(code, [{ input: stdin, expected: null }], 3000);
+      if (!outcome.compiled) {
+        highlightPgErrorLines(outcome.errors);
+        chip.className = "chip Hard";
+        chip.textContent = "Compile Error";
+        lastPgOutputText = outcome.compileError || "";
+
+        const items = (outcome.errors && outcome.errors.length)
+          ? outcome.errors
+              .map(
+                (e) => `
+              <div class="err-item" onclick="jumpToPgLine(${e.line}, ${e.col})">
+                <span class="err-loc">Line ${e.line}:${e.col}</span>
+                <span>${esc(e.message)}</span>
+              </div>`
+              )
+              .join("")
+          : `<pre class="pg-stderr">${esc(outcome.compileError)}</pre>`;
+
+        outArea.innerHTML = `
+          <div class="verdict-banner wa" style="margin-bottom:0;">
+            <span>✘ Compilation Failed</span>
+            <span style="font-size:11.5px;font-weight:600;">Click an error to jump to line</span>
+          </div>
+          <div class="err-list">${items}</div>
+          <div class="pg-meta-footer"><span>Engine: ${esc(outcome.engineUsed)}</span><span>Wall time: ${outcome.wallMs} ms</span></div>
+        `;
+        return;
+      }
+
+      const r = outcome.results[0];
+      const rawStdout = r?.rawOutput !== undefined ? r.rawOutput : (r?.output || "");
+      const stderr = r?.stderr || "";
+      lastPgOutputText = [rawStdout, stderr].filter(Boolean).join("\n");
+
+      if (r?.status === "TLE") {
+        chip.className = "chip Medium";
+        chip.textContent = `TLE • ${r.time_ms} ms`;
+      } else if (r?.status === "RUNTIME_ERROR") {
+        chip.className = "chip Hard";
+        chip.textContent = `Runtime Error • ${r.time_ms} ms`;
+      } else {
+        chip.className = "chip Easy";
+        chip.textContent = `Executed • ${r?.time_ms || 0} ms`;
+      }
+
+      outArea.innerHTML = `
+        ${r?.status === "TLE" ? `<div class="verdict-banner tle" style="margin-bottom:0;"><span>⏱ Time Limit Exceeded (stopped after 3.0s)</span></div>` : ""}
+        ${rawStdout ? `<pre class="pg-stdout">${esc(rawStdout)}</pre>` : `<div class="hint" style="margin:0;">(Program finished with no stdout output)</div>`}
+        ${stderr ? `<div><div class="io-label" style="color:var(--red);">Standard Error / Exception</div><pre class="pg-stderr">${esc(stderr)}</pre></div>` : ""}
+        <div class="pg-meta-footer">
+          <span>Engine: ${esc(outcome.engineUsed)}</span>
+          <span>Run time: ${r?.time_ms || 0} ms • Total: ${outcome.wallMs} ms</span>
+        </div>
+      `;
+    } catch (err) {
+      chip.className = "chip Hard";
+      chip.textContent = "Failed";
+      lastPgOutputText = err.message;
+      outArea.innerHTML = `
+        <div class="verdict-banner wa" style="margin-bottom:0;"><span>Execution Failed</span></div>
+        <pre class="pg-stderr">${esc(err.message)}</pre>
+      `;
+    } finally {
+      pgIsRunning = false;
+      btn.disabled = false;
+    }
+  };
+
+  function initPgEditor() {
+    const ta = document.getElementById("pgFallbackCode");
+    const active = getActivePgFile();
+    if (typeof CodeMirror !== "undefined") {
+      pgEditor = CodeMirror.fromTextArea(ta, {
+        mode: "text/x-java",
+        theme: currentTheme === "dark" ? "dracula" : "eclipse",
+        lineNumbers: true,
+        matchBrackets: true,
+        autoCloseBrackets: true,
+        styleActiveLine: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        extraKeys: {
+          "Ctrl-Enter": () => runPlayground(),
+          "Cmd-Enter": () => runPlayground()
+        }
+      });
+      pgEditor.on("change", () => {
+        clearPgErrorMarkers();
+        const code = pgEditor.getValue();
+        updatePgFileBadge(code);
+        pgSaveFiles();
+      });
+      applyFontSize();
+    } else {
+      ta.addEventListener("input", () => {
+        updatePgFileBadge(ta.value);
+        pgSaveFiles();
+      });
+      ta.addEventListener("keydown", function (e) {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const s = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value = this.value.substring(0, s) + "    " + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = s + 4;
+        }
+      });
+    }
+    setPgCode(active.code || PLAYGROUND_TEMPLATES.hello.code);
+    document.getElementById("pgStdin").value = active.stdin || "";
+    renderPgTabs();
+  }
+
+  function initPgSplitters() {
+    const col = document.getElementById("pgEditorCol");
+    const stdinPane = document.getElementById("pgStdinPane");
+    const ioCol = document.getElementById("pgIoCol");
+    const saved = safeParse(STORAGE_KEYS.pgLayout, {});
+    if (saved.editorW) col.style.width = saved.editorW + "px";
+    if (saved.stdinH) stdinPane.style.height = saved.stdinH + "px";
+
+    const vSplit = document.getElementById("pgSplitMid");
+    vSplit.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      vSplit.classList.add("dragging");
+      const startX = e.clientX;
+      const initW = col.getBoundingClientRect().width;
+      function move(ev) {
+        col.style.width = Math.max(280, Math.min(window.innerWidth - 260, initW + (ev.clientX - startX))) + "px";
+        if (pgEditor) pgEditor.refresh();
+      }
+      function up() {
+        vSplit.classList.remove("dragging");
+        window.removeEventListener("mousemove", move);
+        window.removeEventListener("mouseup", up);
+        localStorage.setItem(
+          STORAGE_KEYS.pgLayout,
+          JSON.stringify({
+            editorW: Math.round(col.getBoundingClientRect().width),
+            stdinH: Math.round(stdinPane.getBoundingClientRect().height)
+          })
+        );
+      }
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+    });
+
+    const hSplit = document.getElementById("pgSplitIO");
+    hSplit.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      hSplit.classList.add("dragging");
+      const startY = e.clientY;
+      const initH = stdinPane.getBoundingClientRect().height;
+      const totalH = ioCol.getBoundingClientRect().height;
+      function move(ev) {
+        stdinPane.style.height = Math.max(100, Math.min(totalH - 160, initH + (ev.clientY - startY))) + "px";
+      }
+      function up() {
+        hSplit.classList.remove("dragging");
+        window.removeEventListener("mousemove", move);
+        window.removeEventListener("mouseup", up);
+        localStorage.setItem(
+          STORAGE_KEYS.pgLayout,
+          JSON.stringify({
+            editorW: Math.round(col.getBoundingClientRect().width),
+            stdinH: Math.round(stdinPane.getBoundingClientRect().height)
+          })
+        );
+      }
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+    });
+  }
+
+  window.switchAppMode = function (mode) {
+    appMode = mode === "compiler" ? "compiler" : "arena";
+    localStorage.setItem(STORAGE_KEYS.appMode, appMode);
+    if (history.replaceState) {
+      history.replaceState(null, "", appMode === "compiler" ? "#compiler" : "#arena");
+    }
+
+    const isComp = appMode === "compiler";
+    document.getElementById("workspace").style.display = isComp ? "none" : "flex";
+    document.getElementById("compilerWorkspace").style.display = isComp ? "flex" : "none";
+    document.getElementById("modeArenaBtn").classList.toggle("active", !isComp);
+    document.getElementById("modeCompilerBtn").classList.toggle("active", isComp);
+    document.getElementById("btnToggleSidebar").style.display = isComp ? "none" : "inline-flex";
+    document.getElementById("arenaHeaderNav").style.display = isComp ? "none" : "flex";
+    document.getElementById("btnHeaderAddProb").style.display = isComp ? "none" : "inline-flex";
+
+    setTimeout(() => {
+      if (isComp && pgEditor) pgEditor.refresh();
+      if (!isComp && cmEditor) cmEditor.refresh();
+    }, 30);
   };
 
   // ---------- Modals & Settings ----------
@@ -2240,6 +2783,14 @@ public class __JudgeRunner {
     }
   });
 
+  document.getElementById("pgStdin").addEventListener("input", pgSaveFiles);
+  document.getElementById("pgStdin").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      runPlayground();
+    }
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       ["modalSettingsBg", "modalStudioBg", "modalExportBg", "modalSubBg", "modalHelpBg"].forEach(closeModal);
@@ -2249,7 +2800,10 @@ public class __JudgeRunner {
       (id) => document.getElementById(id).style.display === "grid"
     );
     if (!modalOpen && (e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      if (e.shiftKey) {
+      if (appMode === "compiler") {
+        e.preventDefault();
+        runPlayground();
+      } else if (e.shiftKey) {
         e.preventDefault();
         runAction("sample");
       } else if (e.altKey) {
@@ -2261,15 +2815,19 @@ public class __JudgeRunner {
 
   window.addEventListener("resize", () => {
     if (cmEditor) cmEditor.refresh();
+    if (pgEditor) pgEditor.refresh();
   });
 
   applyTheme(currentTheme);
   initEditor();
+  initPgEditor();
   initSplitters();
+  initPgSplitters();
   refreshTopicsDropdown();
   updateProgress();
   renderList();
   const initialList = allProblems();
   if (initialList.length) selectProblem(initialList[0].id);
+  switchAppMode(appMode);
   connectEngine(false);
 })();

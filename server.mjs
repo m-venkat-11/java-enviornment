@@ -353,6 +353,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`JavaJudge Pro local server listening at http://localhost:${PORT}`);
+  console.log(`JavaForge local server listening at http://localhost:${PORT}`);
   console.log(JDK ? `Detected JDK: ${JDK.version} (${JDK.javac})` : "WARNING: No JDK found in PATH or standard folders!");
 });

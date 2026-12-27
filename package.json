@@ -1,7 +1,7 @@
 {
-  "name": "java-judge-pro",
-  "version": "2.0.0",
-  "description": "CodeChef/HackerEarth-style Java coding environment and online judge with Problem Studio",
+  "name": "javaforge",
+  "version": "2.1.0",
+  "description": "JavaForge — Online Java Compiler Playground and CodeChef/HackerEarth-style Java Coding Arena",
   "type": "module",
   "scripts": {
     "start": "node server.mjs"
