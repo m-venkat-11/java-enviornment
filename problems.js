@@ -1,4 +1,4 @@
-// Auto-generated dataset: 40 verified HackerEarth Matrices, Strings & StringBuffer problems
+// Verified dataset: 40 HackerEarth Matrices, Strings & StringBuffer problems with sample & hidden test suites
 window.PROBLEMS = [
   {
     "id": "M1",
@@ -19,7 +19,19 @@ window.PROBLEMS = [
         "expected": "-1"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int a = sc.nextInt(), b = sc.nextInt();\n            int c = sc.nextInt(), d = sc.nextInt();\n            int[][] m1 = new int[a][b];\n            for (int i = 0; i < a; i++)\n                for (int j = 0; j < b; j++)\n                    m1[i][j] = sc.nextInt();\n            int[][] m2 = new int[c][d];\n            for (int i = 0; i < c; i++)\n                for (int j = 0; j < d; j++)\n                    m2[i][j] = sc.nextInt();\n            if (a != c || b != d) {\n                System.out.println(-1);\n            } else {\n                for (int i = 0; i < a; i++) {\n                    StringBuilder sb = new StringBuilder();\n                    for (int j = 0; j < b; j++) {\n                        if (j > 0) sb.append(\" \");\n                        sb.append(m1[i][j] + m2[i][j]);\n                    }\n                    System.out.println(sb);\n                }\n            }\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int a = sc.nextInt(), b = sc.nextInt();\n            int c = sc.nextInt(), d = sc.nextInt();\n            int[][] m1 = new int[a][b];\n            for (int i = 0; i < a; i++)\n                for (int j = 0; j < b; j++)\n                    m1[i][j] = sc.nextInt();\n            int[][] m2 = new int[c][d];\n            for (int i = 0; i < c; i++)\n                for (int j = 0; j < d; j++)\n                    m2[i][j] = sc.nextInt();\n            if (a != c || b != d) {\n                System.out.println(-1);\n            } else {\n                for (int i = 0; i < a; i++) {\n                    StringBuilder sb = new StringBuilder();\n                    for (int j = 0; j < b; j++) {\n                        if (j > 0) sb.append(\" \");\n                        sb.append(m1[i][j] + m2[i][j]);\n                    }\n                    System.out.println(sb);\n                }\n            }\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1 1 1 1\n0\n0\n2 3 2 4\n1 2 3\n4 5 6\n1 2 3 4\n5 6 7 8",
+        "expected": "0\n-1"
+      },
+      {
+        "input": "1\n3 2 3 2\n10 20\n30 40\n50 60\n1 2\n3 4\n5 6",
+        "expected": "11 22\n33 44\n55 66"
+      }
+    ]
   },
   {
     "id": "M2",
@@ -40,7 +52,19 @@ window.PROBLEMS = [
         "expected": "-1"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int a = sc.nextInt(), b = sc.nextInt();\n            int c = sc.nextInt(), d = sc.nextInt();\n            long[][] m1 = new long[a][b];\n            for (int i = 0; i < a; i++)\n                for (int j = 0; j < b; j++)\n                    m1[i][j] = sc.nextLong();\n            long[][] m2 = new long[c][d];\n            for (int i = 0; i < c; i++)\n                for (int j = 0; j < d; j++)\n                    m2[i][j] = sc.nextLong();\n            if (b != c) {\n                System.out.println(-1);\n            } else {\n                for (int i = 0; i < a; i++) {\n                    StringBuilder sb = new StringBuilder();\n                    for (int j = 0; j < d; j++) {\n                        long sum = 0;\n                        for (int k = 0; k < b; k++) sum += m1[i][k] * m2[k][j];\n                        if (j > 0) sb.append(\" \");\n                        sb.append(sum);\n                    }\n                    System.out.println(sb);\n                }\n            }\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int a = sc.nextInt(), b = sc.nextInt();\n            int c = sc.nextInt(), d = sc.nextInt();\n            long[][] m1 = new long[a][b];\n            for (int i = 0; i < a; i++)\n                for (int j = 0; j < b; j++)\n                    m1[i][j] = sc.nextLong();\n            long[][] m2 = new long[c][d];\n            for (int i = 0; i < c; i++)\n                for (int j = 0; j < d; j++)\n                    m2[i][j] = sc.nextLong();\n            if (b != c) {\n                System.out.println(-1);\n            } else {\n                for (int i = 0; i < a; i++) {\n                    StringBuilder sb = new StringBuilder();\n                    for (int j = 0; j < d; j++) {\n                        long sum = 0;\n                        for (int k = 0; k < b; k++) sum += m1[i][k] * m2[k][j];\n                        if (j > 0) sb.append(\" \");\n                        sb.append(sum);\n                    }\n                    System.out.println(sb);\n                }\n            }\n        }\n    }\n}",
+    "difficulty": "Medium",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1\n1 3 3 1\n2 3 4\n5\n6\n7",
+        "expected": "56"
+      },
+      {
+        "input": "2\n2 2 2 3\n1 2\n3 4\n5 6 7\n8 9 10\n3 2 3 2\n1 2\n3 4\n5 6\n1 2\n3 4\n5 6",
+        "expected": "21 24 27\n47 54 61\n-1"
+      }
+    ]
   },
   {
     "id": "M3",
@@ -61,7 +85,19 @@ window.PROBLEMS = [
         "expected": "12"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            long sum = 0;\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < n; j++) {\n                    long val = sc.nextLong();\n                    if (i >= j) sum += val;\n                }\n            }\n            System.out.println(sum);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            long sum = 0;\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < n; j++) {\n                    long val = sc.nextLong();\n                    if (i >= j) sum += val;\n                }\n            }\n            System.out.println(sum);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1\n42\n4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16",
+        "expected": "42\n100"
+      },
+      {
+        "input": "1\n3\n100000 100000 100000\n100000 100000 100000\n100000 100000 100000",
+        "expected": "600000"
+      }
+    ]
   },
   {
     "id": "M4",
@@ -82,7 +118,19 @@ window.PROBLEMS = [
         "expected": "7"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            long sum = 0;\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < n; j++) {\n                    long val = sc.nextLong();\n                    if (j >= i) sum += val;\n                }\n            }\n            System.out.println(sum);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            long sum = 0;\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < n; j++) {\n                    long val = sc.nextLong();\n                    if (j >= i) sum += val;\n                }\n            }\n            System.out.println(sum);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1\n99\n3\n10 20 30\n40 50 60\n70 80 90",
+        "expected": "99\n260"
+      },
+      {
+        "input": "1\n3\n100000 100000 100000\n100000 100000 100000\n100000 100000 100000",
+        "expected": "600000"
+      }
+    ]
   },
   {
     "id": "M5",
@@ -103,7 +151,19 @@ window.PROBLEMS = [
         "expected": "5"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            long sum = 0;\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < n; j++) {\n                    long val = sc.nextLong();\n                    if (i == j || i + j == n - 1) sum += val;\n                }\n            }\n            System.out.println(sum);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            long sum = 0;\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < n; j++) {\n                    long val = sc.nextLong();\n                    if (i == j || i + j == n - 1) sum += val;\n                }\n            }\n            System.out.println(sum);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1\n7\n2\n1 2\n3 4",
+        "expected": "7\n10"
+      },
+      {
+        "input": "1\n5\n1 2 3 4 5\n6 7 8 9 10\n11 12 13 14 15\n16 17 18 19 20\n21 22 23 24 25",
+        "expected": "117"
+      }
+    ]
   },
   {
     "id": "M6",
@@ -124,7 +184,23 @@ window.PROBLEMS = [
         "expected": "5"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        long sum = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                long val = sc.nextLong();\n                if (i == j || i + j == n - 1) sum += val;\n            }\n        }\n        System.out.println(sum);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        long sum = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                long val = sc.nextLong();\n                if (i == j || i + j == n - 1) sum += val;\n            }\n        }\n        System.out.println(sum);\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1\n7",
+        "expected": "7"
+      },
+      {
+        "input": "2\n1 2\n3 4",
+        "expected": "10"
+      },
+      {
+        "input": "5\n1 0 0 0 2\n0 3 0 4 0\n0 0 5 0 0\n0 6 0 7 0\n8 0 0 0 9",
+        "expected": "45"
+      }
+    ]
   },
   {
     "id": "M7",
@@ -141,7 +217,19 @@ window.PROBLEMS = [
         "expected": "SQUARE\n-1"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            long n = sc.nextLong(), m = sc.nextLong();\n            System.out.println(n == m ? \"SQUARE\" : \"-1\");\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            long n = sc.nextLong(), m = sc.nextLong();\n            System.out.println(n == m ? \"SQUARE\" : \"-1\");\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "3\n1 1\n1000000000 1000000000\n1000000000 999999999",
+        "expected": "SQUARE\nSQUARE\n-1"
+      },
+      {
+        "input": "2\n10 20\n50 50",
+        "expected": "-1\nSQUARE"
+      }
+    ]
   },
   {
     "id": "M8",
@@ -158,7 +246,19 @@ window.PROBLEMS = [
         "expected": "1 1 1\n2 2 2\n3 3 3"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            int[] arr = new int[n * m];\n            for (int i = 0; i < n * m; i++) arr[i] = sc.nextInt();\n            Arrays.sort(arr);\n            int idx = 0;\n            for (int i = 0; i < n; i++) {\n                StringBuilder sb = new StringBuilder();\n                for (int j = 0; j < m; j++) {\n                    if (j > 0) sb.append(\" \");\n                    sb.append(arr[idx++]);\n                }\n                System.out.println(sb);\n            }\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            int[] arr = new int[n * m];\n            for (int i = 0; i < n * m; i++) arr[i] = sc.nextInt();\n            Arrays.sort(arr);\n            int idx = 0;\n            for (int i = 0; i < n; i++) {\n                StringBuilder sb = new StringBuilder();\n                for (int j = 0; j < m; j++) {\n                    if (j > 0) sb.append(\" \");\n                    sb.append(arr[idx++]);\n                }\n                System.out.println(sb);\n            }\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1 4\n9 3 7 1\n2 3\n10000 5 10000\n2 5 1",
+        "expected": "1 3 7 9\n1 2 5\n5 10000 10000"
+      },
+      {
+        "input": "1\n2 2\n4 3\n2 1",
+        "expected": "1 2\n3 4"
+      }
+    ]
   },
   {
     "id": "M9",
@@ -175,7 +275,19 @@ window.PROBLEMS = [
         "expected": "6"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            long max = Long.MIN_VALUE;\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < m; j++) {\n                    long val = sc.nextLong();\n                    if (i == 0 || i == n - 1 || j == 0 || j == m - 1) {\n                        if (val > max) max = val;\n                    }\n                }\n            }\n            System.out.println(max);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            long max = Long.MIN_VALUE;\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < m; j++) {\n                    long val = sc.nextLong();\n                    if (i == 0 || i == n - 1 || j == 0 || j == m - 1) {\n                        if (val > max) max = val;\n                    }\n                }\n            }\n            System.out.println(max);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1 1\n77\n3 3\n1 2 3\n4 999 6\n7 8 5",
+        "expected": "77\n8"
+      },
+      {
+        "input": "1\n2 4\n10 20 30 40\n1000000000 50 60 70",
+        "expected": "1000000000"
+      }
+    ]
   },
   {
     "id": "M10",
@@ -196,7 +308,19 @@ window.PROBLEMS = [
         "expected": "-1"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            Map<Integer, Integer> freq = new HashMap<>();\n            int ans = -1;\n            for (int i = 0; i < n * m; i++) {\n                int v = sc.nextInt();\n                int c = freq.getOrDefault(v, 0) + 1;\n                freq.put(v, c);\n                if (c >= 2 && v > ans) ans = v;\n            }\n            System.out.println(ans);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            Map<Integer, Integer> freq = new HashMap<>();\n            int ans = -1;\n            for (int i = 0; i < n * m; i++) {\n                int v = sc.nextInt();\n                int c = freq.getOrDefault(v, 0) + 1;\n                freq.put(v, c);\n                if (c >= 2 && v > ans) ans = v;\n            }\n            System.out.println(ans);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1 1\n5\n2 3\n3 7 3\n7 3 9",
+        "expected": "-1\n7"
+      },
+      {
+        "input": "1\n3 3\n8 8 8\n8 8 8\n8 8 8",
+        "expected": "8"
+      }
+    ]
   },
   {
     "id": "M11",
@@ -213,7 +337,19 @@ window.PROBLEMS = [
         "expected": "0 0 1\n1 0 1\n0 0 0"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), m = sc.nextInt();\n        int[][] img = new int[n][m];\n        for (int i = 0; i < n; i++)\n            for (int j = 0; j < m; j++)\n                img[i][j] = sc.nextInt();\n        for (int i = 0; i < n; i++) {\n            StringBuilder sb = new StringBuilder();\n            for (int j = m - 1; j >= 0; j--) {\n                if (j < m - 1) sb.append(\" \");\n                sb.append(img[i][j] == 0 ? 1 : 0);\n            }\n            System.out.println(sb);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), m = sc.nextInt();\n        int[][] img = new int[n][m];\n        for (int i = 0; i < n; i++)\n            for (int j = 0; j < m; j++)\n                img[i][j] = sc.nextInt();\n        for (int i = 0; i < n; i++) {\n            StringBuilder sb = new StringBuilder();\n            for (int j = m - 1; j >= 0; j--) {\n                if (j < m - 1) sb.append(\" \");\n                sb.append(img[i][j] == 0 ? 1 : 0);\n            }\n            System.out.println(sb);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1\n1\n0",
+        "expected": "1"
+      },
+      {
+        "input": "2\n4\n0 1 0 1\n1 1 0 0",
+        "expected": "0 1 0 1\n1 1 0 0"
+      }
+    ]
   },
   {
     "id": "M12",
@@ -234,7 +370,23 @@ window.PROBLEMS = [
         "expected": "3"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), m = sc.nextInt();\n        int[][] g = new int[n][m];\n        for (int i = 0; i < n; i++)\n            for (int j = 0; j < m; j++)\n                g[i][j] = sc.nextInt();\n        int count = 0;\n        int[] dr = {-1, 1, 0, 0}, dc = {0, 0, -1, 1};\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                boolean peak = true;\n                for (int d = 0; d < 4; d++) {\n                    int nr = i + dr[d], nc = j + dc[d];\n                    if (nr >= 0 && nr < n && nc >= 0 && nc < m && g[i][j] <= g[nr][nc]) {\n                        peak = false;\n                        break;\n                    }\n                }\n                if (peak) count++;\n            }\n        }\n        System.out.println(count);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), m = sc.nextInt();\n        int[][] g = new int[n][m];\n        for (int i = 0; i < n; i++)\n            for (int j = 0; j < m; j++)\n                g[i][j] = sc.nextInt();\n        int count = 0;\n        int[] dr = {-1, 1, 0, 0}, dc = {0, 0, -1, 1};\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                boolean peak = true;\n                for (int d = 0; d < 4; d++) {\n                    int nr = i + dr[d], nc = j + dc[d];\n                    if (nr >= 0 && nr < n && nc >= 0 && nc < m && g[i][j] <= g[nr][nc]) {\n                        peak = false;\n                        break;\n                    }\n                }\n                if (peak) count++;\n            }\n        }\n        System.out.println(count);\n    }\n}",
+    "difficulty": "Medium",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1 1\n42",
+        "expected": "1"
+      },
+      {
+        "input": "2 2\n5 5\n5 5",
+        "expected": "0"
+      },
+      {
+        "input": "3 3\n1 2 3\n4 5 6\n7 8 9",
+        "expected": "1"
+      }
+    ]
   },
   {
     "id": "M13",
@@ -251,7 +403,19 @@ window.PROBLEMS = [
         "expected": "1 2 3 4\n8 7 6 5\n9 10 11 12\n16 15 14 13\n1 2 3\n6 5 4\n7 8 9"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            for (int r = 0; r < n; r++) {\n                int start = r * n + 1, end = (r + 1) * n;\n                StringBuilder sb = new StringBuilder();\n                if (r % 2 == 0) {\n                    for (int k = start; k <= end; k++) {\n                        if (k > start) sb.append(\" \");\n                        sb.append(k);\n                    }\n                } else {\n                    for (int k = end; k >= start; k--) {\n                        if (k < end) sb.append(\" \");\n                        sb.append(k);\n                    }\n                }\n                System.out.println(sb);\n            }\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            for (int r = 0; r < n; r++) {\n                int start = r * n + 1, end = (r + 1) * n;\n                StringBuilder sb = new StringBuilder();\n                if (r % 2 == 0) {\n                    for (int k = start; k <= end; k++) {\n                        if (k > start) sb.append(\" \");\n                        sb.append(k);\n                    }\n                } else {\n                    for (int k = end; k >= start; k--) {\n                        if (k < end) sb.append(\" \");\n                        sb.append(k);\n                    }\n                }\n                System.out.println(sb);\n            }\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1\n5",
+        "expected": "1\n1 2 3 4 5\n10 9 8 7 6\n11 12 13 14 15\n20 19 18 17 16\n21 22 23 24 25"
+      },
+      {
+        "input": "1\n2",
+        "expected": "1 2\n4 3"
+      }
+    ]
   },
   {
     "id": "M14",
@@ -272,7 +436,23 @@ window.PROBLEMS = [
         "expected": "41254"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        long[][] dp = new long[n][n];\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                long val = sc.nextLong();\n                if (i == 0 && j == 0) dp[i][j] = val;\n                else if (i == 0) dp[i][j] = dp[i][j - 1] + val;\n                else if (j == 0) dp[i][j] = dp[i - 1][j] + val;\n                else dp[i][j] = Math.min(dp[i - 1][j], dp[i][j - 1]) + val;\n            }\n        }\n        System.out.println(dp[n - 1][n - 1]);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        long[][] dp = new long[n][n];\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                long val = sc.nextLong();\n                if (i == 0 && j == 0) dp[i][j] = val;\n                else if (i == 0) dp[i][j] = dp[i][j - 1] + val;\n                else if (j == 0) dp[i][j] = dp[i - 1][j] + val;\n                else dp[i][j] = Math.min(dp[i - 1][j], dp[i][j - 1]) + val;\n            }\n        }\n        System.out.println(dp[n - 1][n - 1]);\n    }\n}",
+    "difficulty": "Medium",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1\n7",
+        "expected": "7"
+      },
+      {
+        "input": "3\n1 100 100\n1 100 100\n1 1 1",
+        "expected": "5"
+      },
+      {
+        "input": "4\n1000000000 1 1 1\n1000000000 1000000000 1000000000 1\n1000000000 1000000000 1000000000 1\n1000000000 1000000000 1000000000 1",
+        "expected": "1000000006"
+      }
+    ]
   },
   {
     "id": "M15",
@@ -289,7 +469,23 @@ window.PROBLEMS = [
         "expected": "True"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int[][] b = new int[9][9];\n        for (int i = 0; i < 9; i++)\n            for (int j = 0; j < 9; j++)\n                b[i][j] = sc.nextInt();\n        boolean valid = true;\n        for (int i = 0; i < 9 && valid; i++) {\n            boolean[] row = new boolean[10], col = new boolean[10];\n            for (int j = 0; j < 9; j++) {\n                int r = b[i][j], c = b[j][i];\n                if (r < 1 || r > 9 || row[r] || c < 1 || c > 9 || col[c]) { valid = false; break; }\n                row[r] = col[c] = true;\n            }\n        }\n        for (int br = 0; br < 9 && valid; br += 3) {\n            for (int bc = 0; bc < 9 && valid; bc += 3) {\n                boolean[] box = new boolean[10];\n                for (int i = 0; i < 3; i++)\n                    for (int j = 0; j < 3; j++) {\n                        int v = b[br + i][bc + j];\n                        if (box[v]) valid = false;\n                        box[v] = true;\n                    }\n            }\n        }\n        System.out.println(valid ? \"True\" : \"False\");\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int[][] b = new int[9][9];\n        for (int i = 0; i < 9; i++)\n            for (int j = 0; j < 9; j++)\n                b[i][j] = sc.nextInt();\n        boolean valid = true;\n        for (int i = 0; i < 9 && valid; i++) {\n            boolean[] row = new boolean[10], col = new boolean[10];\n            for (int j = 0; j < 9; j++) {\n                int r = b[i][j], c = b[j][i];\n                if (r < 1 || r > 9 || row[r] || c < 1 || c > 9 || col[c]) { valid = false; break; }\n                row[r] = col[c] = true;\n            }\n        }\n        for (int br = 0; br < 9 && valid; br += 3) {\n            for (int bc = 0; bc < 9 && valid; bc += 3) {\n                boolean[] box = new boolean[10];\n                for (int i = 0; i < 3; i++)\n                    for (int j = 0; j < 3; j++) {\n                        int v = b[br + i][bc + j];\n                        if (box[v]) valid = false;\n                        box[v] = true;\n                    }\n            }\n        }\n        System.out.println(valid ? \"True\" : \"False\");\n    }\n}",
+    "difficulty": "Medium",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9",
+        "expected": "True"
+      },
+      {
+        "input": "1 2 3 4 5 6 7 8 9\n4 5 6 7 8 9 1 2 3\n7 8 9 1 2 3 4 5 6\n2 3 4 5 6 7 8 9 1\n5 6 7 8 9 1 2 3 4\n8 9 1 2 3 4 5 6 7\n3 4 5 6 7 8 9 1 2\n6 7 8 9 1 2 3 4 5\n9 1 2 3 4 5 6 7 9",
+        "expected": "False"
+      },
+      {
+        "input": "1 2 3 4 5 6 7 8 9\n2 3 4 5 6 7 8 9 1\n3 4 5 6 7 8 9 1 2\n4 5 6 7 8 9 1 2 3\n5 6 7 8 9 1 2 3 4\n6 7 8 9 1 2 3 4 5\n7 8 9 1 2 3 4 5 6\n8 9 1 2 3 4 5 6 7\n9 1 2 3 4 5 6 7 8",
+        "expected": "False"
+      }
+    ]
   },
   {
     "id": "M16",
@@ -306,7 +502,19 @@ window.PROBLEMS = [
         "expected": "270"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            long minRow = Long.MAX_VALUE;\n            for (int i = 0; i < n; i++) {\n                long rowSum = 0;\n                for (int j = 0; j < m; j++) rowSum += sc.nextLong();\n                if (rowSum < minRow) minRow = rowSum;\n            }\n            System.out.println(minRow);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            long minRow = Long.MAX_VALUE;\n            for (int i = 0; i < n; i++) {\n                long rowSum = 0;\n                for (int j = 0; j < m; j++) rowSum += sc.nextLong();\n                if (rowSum < minRow) minRow = rowSum;\n            }\n            System.out.println(minRow);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1 1\n500\n4 2\n100 200\n50 60\n90 20\n75 75",
+        "expected": "500\n110"
+      },
+      {
+        "input": "1\n2 4\n10 20 30 40\n5 5 5 5",
+        "expected": "20"
+      }
+    ]
   },
   {
     "id": "M17",
@@ -323,7 +531,19 @@ window.PROBLEMS = [
         "expected": "5"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            long min = Long.MAX_VALUE;\n            for (int i = 0; i < n * m; i++) {\n                long v = sc.nextLong();\n                if (v < min) min = v;\n            }\n            System.out.println(min);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), m = sc.nextInt();\n            long min = Long.MAX_VALUE;\n            for (int i = 0; i < n * m; i++) {\n                long v = sc.nextLong();\n                if (v < min) min = v;\n            }\n            System.out.println(min);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\n1 1\n88\n3 2\n19 42\n31 7\n12 2",
+        "expected": "88\n2"
+      },
+      {
+        "input": "1\n2 3\n100 99 98\n97 96 1",
+        "expected": "1"
+      }
+    ]
   },
   {
     "id": "S1",
@@ -348,7 +568,23 @@ window.PROBLEMS = [
         "expected": "scissors"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String m = sc.next();\n        if (m.equals(\"rock\")) System.out.println(\"paper\");\n        else if (m.equals(\"paper\")) System.out.println(\"scissors\");\n        else if (m.equals(\"scissors\")) System.out.println(\"rock\");\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String m = sc.next();\n        if (m.equals(\"rock\")) System.out.println(\"paper\");\n        else if (m.equals(\"paper\")) System.out.println(\"scissors\");\n        else if (m.equals(\"scissors\")) System.out.println(\"rock\");\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "rock",
+        "expected": "paper"
+      },
+      {
+        "input": "paper",
+        "expected": "scissors"
+      },
+      {
+        "input": "scissors",
+        "expected": "rock"
+      }
+    ]
   },
   {
     "id": "S2",
@@ -369,7 +605,19 @@ window.PROBLEMS = [
         "expected": "-1"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextLine()) { System.out.println(-1); return; }\n        String line = sc.nextLine().trim();\n        if (line.isEmpty()) { System.out.println(-1); return; }\n        String[] files = line.split(\"\\\\s+\");\n        int maxVer = -1;\n        for (String f : files) {\n            if (f.startsWith(\"File_\")) {\n                String num = f.substring(5);\n                if (num.matches(\"\\\\d+\")) {\n                    maxVer = Math.max(maxVer, Integer.parseInt(num));\n                }\n            }\n        }\n        System.out.println(maxVer);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextLine()) { System.out.println(-1); return; }\n        String line = sc.nextLine().trim();\n        if (line.isEmpty()) { System.out.println(-1); return; }\n        String[] files = line.split(\"\\\\s+\");\n        int maxVer = -1;\n        for (String f : files) {\n            if (f.startsWith(\"File_\")) {\n                String num = f.substring(5);\n                if (num.matches(\"\\\\d+\")) {\n                    maxVer = Math.max(maxVer, Integer.parseInt(num));\n                }\n            }\n        }\n        System.out.println(maxVer);\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "File_10 File_2 File_0\n3",
+        "expected": "10"
+      },
+      {
+        "input": "File_ File_1a File_7 File_009\n4",
+        "expected": "9"
+      }
+    ]
   },
   {
     "id": "S3",
@@ -390,7 +638,23 @@ window.PROBLEMS = [
         "expected": "1"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), count = 0;\n        for (int i = 1; i <= n; i++) {\n            String bin = Integer.toBinaryString(i);\n            int sum = 0;\n            for (char c : bin.toCharArray()) sum += (c == '0') ? 1 : 2;\n            if (sum % 2 != 0) count++;\n        }\n        System.out.println(count);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), count = 0;\n        for (int i = 1; i <= n; i++) {\n            String bin = Integer.toBinaryString(i);\n            int sum = 0;\n            for (char c : bin.toCharArray()) sum += (c == '0') ? 1 : 2;\n            if (sum % 2 != 0) count++;\n        }\n        System.out.println(count);\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1",
+        "expected": "0"
+      },
+      {
+        "input": "10",
+        "expected": "4"
+      },
+      {
+        "input": "100",
+        "expected": "49"
+      }
+    ]
   },
   {
     "id": "S4",
@@ -407,7 +671,23 @@ window.PROBLEMS = [
         "expected": "OddEvenOddEvenOddEven"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        StringBuffer sb = new StringBuffer();\n        for (int i = 0; i < n; i++) {\n            int x = sc.nextInt();\n            sb.append(x % 2 == 0 ? \"Even\" : \"Odd\");\n        }\n        System.out.println(sb.toString());\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        StringBuffer sb = new StringBuffer();\n        for (int i = 0; i < n; i++) {\n            int x = sc.nextInt();\n            sb.append(x % 2 == 0 ? \"Even\" : \"Odd\");\n        }\n        System.out.println(sb.toString());\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1\n0",
+        "expected": "Even"
+      },
+      {
+        "input": "5\n2 4 6 8 10",
+        "expected": "EvenEvenEvenEvenEven"
+      },
+      {
+        "input": "4\n1 3 5 7",
+        "expected": "OddOddOddOdd"
+      }
+    ]
   },
   {
     "id": "S5",
@@ -424,7 +704,19 @@ window.PROBLEMS = [
         "expected": "3"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int n = sc.nextInt();\n        char c = sc.next().charAt(0);\n        int count = 0;\n        for (int i = 0; i < Math.min(n, s.length()); i++) {\n            if (s.charAt(i) == c) count++;\n        }\n        System.out.println(count);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int n = sc.nextInt();\n        char c = sc.next().charAt(0);\n        int count = 0;\n        for (int i = 0; i < Math.min(n, s.length()); i++) {\n            if (s.charAt(i) == c) count++;\n        }\n        System.out.println(count);\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "mississippi\n11\ns",
+        "expected": "4"
+      },
+      {
+        "input": "abcdef\n6\nz",
+        "expected": "0"
+      }
+    ]
   },
   {
     "id": "S6",
@@ -445,7 +737,23 @@ window.PROBLEMS = [
         "expected": "No Word"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int n = sc.nextInt();\n        String best = \"No Word\";\n        int bestLen = 0;\n        for (int i = 0; i < n; i++) {\n            String w = sc.next();\n            if (w.equals(s)) continue;\n            int a = s.length() - 1, b = w.length() - 1, match = 0;\n            while (a >= 0 && b >= 0 && s.charAt(a) == w.charAt(b)) {\n                match++; a--; b--;\n            }\n            if (match > bestLen) {\n                bestLen = match;\n                best = w;\n            }\n        }\n        System.out.println(best);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int n = sc.nextInt();\n        String best = \"No Word\";\n        int bestLen = 0;\n        for (int i = 0; i < n; i++) {\n            String w = sc.next();\n            if (w.equals(s)) continue;\n            int a = s.length() - 1, b = w.length() - 1, match = 0;\n            while (a >= 0 && b >= 0 && s.charAt(a) == w.charAt(b)) {\n                match++; a--; b--;\n            }\n            if (match > bestLen) {\n                bestLen = match;\n                best = w;\n            }\n        }\n        System.out.println(best);\n    }\n}",
+    "difficulty": "Medium",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "ball\n3\ncall fall tall",
+        "expected": "call"
+      },
+      {
+        "input": "testing\n3\nring sing thing",
+        "expected": "ring"
+      },
+      {
+        "input": "abc\n2\nabc abc",
+        "expected": "No Word"
+      }
+    ]
   },
   {
     "id": "S7",
@@ -466,7 +774,23 @@ window.PROBLEMS = [
         "expected": "0"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int maxLen = 0;\n        for (int i = 0; i < n; i++) {\n            String s = sc.next().replaceAll(\"[AEIOUaeiou]\", \"\");\n            maxLen = Math.max(maxLen, s.length());\n        }\n        if (maxLen == 0) {\n            System.out.println(0);\n        } else {\n            long fact = 1;\n            for (int i = 2; i <= maxLen; i++) fact *= i;\n            System.out.println(fact);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int maxLen = 0;\n        for (int i = 0; i < n; i++) {\n            String s = sc.next().replaceAll(\"[AEIOUaeiou]\", \"\");\n            maxLen = Math.max(maxLen, s.length());\n        }\n        if (maxLen == 0) {\n            System.out.println(0);\n        } else {\n            long fact = 1;\n            for (int i = 2; i <= maxLen; i++) fact *= i;\n            System.out.println(fact);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1\nStrength",
+        "expected": "5040"
+      },
+      {
+        "input": "3\nAEI aeio bcdfg",
+        "expected": "120"
+      },
+      {
+        "input": "2\nProgramming Java",
+        "expected": "40320"
+      }
+    ]
   },
   {
     "id": "S8",
@@ -487,7 +811,19 @@ window.PROBLEMS = [
         "expected": "akash KUMAR"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String f = sc.next();\n        String l = sc.next();\n        System.out.println(f.toLowerCase() + \" \" + l.toUpperCase());\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String f = sc.next();\n        String l = sc.next();\n        System.out.println(f.toLowerCase() + \" \" + l.toUpperCase());\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "JOHN\ndoe",
+        "expected": "john DOE"
+      },
+      {
+        "input": "mIXeD\ncAsE",
+        "expected": "mixed CASE"
+      }
+    ]
   },
   {
     "id": "S9",
@@ -504,7 +840,19 @@ window.PROBLEMS = [
         "expected": "codechef 34\ncodechef 50"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            Map<String, Long> map = new LinkedHashMap<>();\n            for (int i = 0; i < n; i++) {\n                String site = sc.next();\n                long time = sc.nextLong();\n                map.put(site, map.getOrDefault(site, 0L) + time);\n            }\n            String bestSite = \"\";\n            long bestTime = Long.MAX_VALUE;\n            for (Map.Entry<String, Long> e : map.entrySet()) {\n                if (e.getValue() < bestTime) {\n                    bestTime = e.getValue();\n                    bestSite = e.getKey();\n                }\n            }\n            System.out.println(bestSite + \" \" + bestTime);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt();\n            Map<String, Long> map = new LinkedHashMap<>();\n            for (int i = 0; i < n; i++) {\n                String site = sc.next();\n                long time = sc.nextLong();\n                map.put(site, map.getOrDefault(site, 0L) + time);\n            }\n            String bestSite = \"\";\n            long bestTime = Long.MAX_VALUE;\n            for (Map.Entry<String, Long> e : map.entrySet()) {\n                if (e.getValue() < bestTime) {\n                    bestTime = e.getValue();\n                    bestSite = e.getKey();\n                }\n            }\n            System.out.println(bestSite + \" \" + bestTime);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1\n5\nhackerrank 10\ncodechef 20\nhackerearth 15\ngeeksforgeeks 5\ngeeksforgeeks 25",
+        "expected": "hackerrank 10"
+      },
+      {
+        "input": "2\n4\ngeeksforgeeks 10\ncodechef 10\nhackerearth 10\nhackerrank 10\n4\ncodechef 100\nhackerrank 50\nhackerearth 49\ngeeksforgeeks 80",
+        "expected": "geeksforgeeks 10\nhackerearth 49"
+      }
+    ]
   },
   {
     "id": "S10",
@@ -521,7 +869,23 @@ window.PROBLEMS = [
         "expected": "97 92 21 203 101"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        String[] arr = new String[n];\n        for (int i = 0; i < n; i++) arr[i] = sc.next();\n        Arrays.sort(arr, (a, b) -> (b + a).compareTo(a + b));\n        if (arr[0].equals(\"0\")) {\n            System.out.println(\"0\");\n        } else {\n            System.out.println(String.join(\" \", arr));\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        String[] arr = new String[n];\n        for (int i = 0; i < n; i++) arr[i] = sc.next();\n        Arrays.sort(arr, (a, b) -> (b + a).compareTo(a + b));\n        if (arr[0].equals(\"0\")) {\n            System.out.println(\"0\");\n        } else {\n            System.out.println(String.join(\" \", arr));\n        }\n    }\n}",
+    "difficulty": "Medium",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "3\n0 0 0",
+        "expected": "0"
+      },
+      {
+        "input": "5\n3 30 34 5 9",
+        "expected": "9 5 34 3 30"
+      },
+      {
+        "input": "4\n12 121 9 98",
+        "expected": "9 98 12 121"
+      }
+    ]
   },
   {
     "id": "S11",
@@ -538,7 +902,19 @@ window.PROBLEMS = [
         "expected": "001 101\n-1"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), k = sc.nextInt();\n            String[] arr = new String[n];\n            for (int i = 0; i < n; i++) arr[i] = sc.next();\n            if (k < 0) {\n                System.out.println(-1);\n            } else {\n                int limit = Math.min(n, k);\n                StringBuilder sb = new StringBuilder();\n                for (int i = 0; i < limit; i++) {\n                    if (i > 0) sb.append(\" \");\n                    sb.append(arr[i]);\n                }\n                System.out.println(sb);\n            }\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            int n = sc.nextInt(), k = sc.nextInt();\n            String[] arr = new String[n];\n            for (int i = 0; i < n; i++) arr[i] = sc.next();\n            if (k < 0) {\n                System.out.println(-1);\n            } else {\n                int limit = Math.min(n, k);\n                StringBuilder sb = new StringBuilder();\n                for (int i = 0; i < limit; i++) {\n                    if (i > 0) sb.append(\" \");\n                    sb.append(arr[i]);\n                }\n                System.out.println(sb);\n            }\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "3\n3 5\n01 10 11\n3 0\n01 10 11\n2 -5\n0 1",
+        "expected": "01 10 11\n\n-1"
+      },
+      {
+        "input": "1\n1 1\n1010",
+        "expected": "1010"
+      }
+    ]
   },
   {
     "id": "S12",
@@ -559,7 +935,23 @@ window.PROBLEMS = [
         "expected": "1"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String x = sc.next();\n        long y = sc.nextLong();\n        long rem = 0;\n        for (int i = 0; i < x.length(); i++) {\n            rem = (rem * 10 + (x.charAt(i) - '0')) % y;\n        }\n        System.out.println(rem);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String x = sc.next();\n        long y = sc.nextLong();\n        long rem = 0;\n        for (int i = 0; i < x.length(); i++) {\n            rem = (rem * 10 + (x.charAt(i) - '0')) % y;\n        }\n        System.out.println(rem);\n    }\n}",
+    "difficulty": "Medium",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "1000000000000000000000000000000 97",
+        "expected": "85"
+      },
+      {
+        "input": "999999999999999999999999 9",
+        "expected": "0"
+      },
+      {
+        "input": "0 7",
+        "expected": "0"
+      }
+    ]
   },
   {
     "id": "S13",
@@ -580,7 +972,19 @@ window.PROBLEMS = [
         "expected": "avaj"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine();\n        System.out.println(new StringBuffer(s).reverse().toString());\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine();\n        System.out.println(new StringBuffer(s).reverse().toString());\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "racecar",
+        "expected": "racecar"
+      },
+      {
+        "input": "OpenJDK 25",
+        "expected": "52 KDJnepO"
+      }
+    ]
   },
   {
     "id": "S14",
@@ -601,7 +1005,23 @@ window.PROBLEMS = [
         "expected": "Nddokkevgvv"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        StringBuffer sb = new StringBuffer();\n        int count = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (i > 0 && s.charAt(i) == s.charAt(i - 1)) count++;\n            else count = 1;\n            if (count <= 2) sb.append(s.charAt(i));\n        }\n        System.out.println(sb.toString());\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        StringBuffer sb = new StringBuffer();\n        int count = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (i > 0 && s.charAt(i) == s.charAt(i - 1)) count++;\n            else count = 1;\n            if (count <= 2) sb.append(s.charAt(i));\n        }\n        System.out.println(sb.toString());\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "aaaaa",
+        "expected": "aa"
+      },
+      {
+        "input": "aabbcc",
+        "expected": "aabbcc"
+      },
+      {
+        "input": "xxxyyyxxxyyy",
+        "expected": "xxyyxxyy"
+      }
+    ]
   },
   {
     "id": "S15",
@@ -618,7 +1038,19 @@ window.PROBLEMS = [
         "expected": "3\n3\n3\n5"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int T = Integer.parseInt(sc.nextLine().trim());\n        while (T-- > 0) {\n            String p = sc.nextLine();\n            boolean hasDigit = false, hasUpper = false, hasLower = false, hasSpec = false, hasSpace = false;\n            for (char c : p.toCharArray()) {\n                if (Character.isDigit(c)) hasDigit = true;\n                else if (Character.isUpperCase(c)) hasUpper = true;\n                else if (Character.isLowerCase(c)) hasLower = true;\n                else if (c == ' ') hasSpace = true;\n                else hasSpec = true;\n            }\n            int score = 0;\n            if (p.length() >= 6) score++;\n            if (hasDigit) score++;\n            if (hasUpper) score++;\n            if (hasLower) score++;\n            if (hasSpec) score++;\n            if (!hasSpace) score++;\n            System.out.println(score);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int T = Integer.parseInt(sc.nextLine().trim());\n        while (T-- > 0) {\n            String p = sc.nextLine();\n            boolean hasDigit = false, hasUpper = false, hasLower = false, hasSpec = false, hasSpace = false;\n            for (char c : p.toCharArray()) {\n                if (Character.isDigit(c)) hasDigit = true;\n                else if (Character.isUpperCase(c)) hasUpper = true;\n                else if (Character.isLowerCase(c)) hasLower = true;\n                else if (c == ' ') hasSpace = true;\n                else hasSpec = true;\n            }\n            int score = 0;\n            if (p.length() >= 6) score++;\n            if (hasDigit) score++;\n            if (hasUpper) score++;\n            if (hasLower) score++;\n            if (hasSpec) score++;\n            if (!hasSpace) score++;\n            System.out.println(score);\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "3\nStr0ng!Pass\nAb1!\na b c",
+        "expected": "6\n5\n1"
+      },
+      {
+        "input": "2\n123456\nA1b@",
+        "expected": "3\n5"
+      }
+    ]
   },
   {
     "id": "S16",
@@ -643,7 +1075,23 @@ window.PROBLEMS = [
         "expected": "-1"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int[] freq = new int[26];\n        for (char c : s.toCharArray()) freq[c - 'a']++;\n        int ans = -1;\n        for (int i = 0; i < s.length(); i++) {\n            if (freq[s.charAt(i) - 'a'] == 1) { ans = i; break; }\n        }\n        System.out.println(ans);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int[] freq = new int[26];\n        for (char c : s.toCharArray()) freq[c - 'a']++;\n        int ans = -1;\n        for (int i = 0; i < s.length(); i++) {\n            if (freq[s.charAt(i) - 'a'] == 1) { ans = i; break; }\n        }\n        System.out.println(ans);\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "z",
+        "expected": "0"
+      },
+      {
+        "input": "aabbcddeef",
+        "expected": "4"
+      },
+      {
+        "input": "abababab",
+        "expected": "-1"
+      }
+    ]
   },
   {
     "id": "S17",
@@ -664,7 +1112,23 @@ window.PROBLEMS = [
         "expected": "ABB BAB BBA"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    static List<String> res = new ArrayList<>();\n    static void gen(int x, int y, String cur) {\n        if (x == 0 && y == 0) { res.add(cur); return; }\n        if (x > 0) gen(x - 1, y, cur + \"A\");\n        if (y > 0) gen(x, y - 1, cur + \"B\");\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int x = sc.nextInt(), y = sc.nextInt();\n        gen(x, y, \"\");\n        System.out.println(String.join(\" \", res));\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    static List<String> res = new ArrayList<>();\n    static void gen(int x, int y, String cur) {\n        if (x == 0 && y == 0) { res.add(cur); return; }\n        if (x > 0) gen(x - 1, y, cur + \"A\");\n        if (y > 0) gen(x, y - 1, cur + \"B\");\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int x = sc.nextInt(), y = sc.nextInt();\n        gen(x, y, \"\");\n        System.out.println(String.join(\" \", res));\n    }\n}",
+    "difficulty": "Medium",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "0 3",
+        "expected": "BBB"
+      },
+      {
+        "input": "3 0",
+        "expected": "AAA"
+      },
+      {
+        "input": "3 1",
+        "expected": "AAAB AABA ABAA BAAA"
+      }
+    ]
   },
   {
     "id": "S18",
@@ -678,10 +1142,26 @@ window.PROBLEMS = [
     "test_cases": [
       {
         "input": "2\nNaz\nSruv",
+        "expected": "i\nCONDITION SATISFIED"
+      },
+      {
+        "input": "2\nSruv\nNaw",
         "expected": "CONDITION SATISFIED\nf"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            String s = sc.next();\n            int sum = 0;\n            for (char c : s.toCharArray()) sum += c;\n            int r = sum % 18;\n            if (r == 0) System.out.println(\"CONDITION SATISFIED\");\n            else {\n                int m = Math.min(r, 18 - r);\n                System.out.println((char) ('a' + m - 1));\n            }\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            String s = sc.next();\n            int sum = 0;\n            for (char c : s.toCharArray()) sum += c;\n            int r = sum % 18;\n            if (r == 0) System.out.println(\"CONDITION SATISFIED\");\n            else {\n                int m = Math.min(r, 18 - r);\n                System.out.println((char) ('a' + m - 1));\n            }\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "2\nSruv\nNaw",
+        "expected": "CONDITION SATISFIED\nf"
+      },
+      {
+        "input": "3\nR\nZZ\nCode",
+        "expected": "h\nCONDITION SATISFIED\na"
+      }
+    ]
   },
   {
     "id": "S19",
@@ -698,7 +1178,19 @@ window.PROBLEMS = [
         "expected": "Diner"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            String s = sc.next();\n            StringBuffer sb = new StringBuffer();\n            for (char c : s.toCharArray()) {\n                if (c == '*') {\n                    if (sb.length() > 0) sb.deleteCharAt(sb.length() - 1);\n                } else {\n                    sb.append(c);\n                }\n            }\n            System.out.println(sb.toString());\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            String s = sc.next();\n            StringBuffer sb = new StringBuffer();\n            for (char c : s.toCharArray()) {\n                if (c == '*') {\n                    if (sb.length() > 0) sb.deleteCharAt(sb.length() - 1);\n                } else {\n                    sb.append(c);\n                }\n            }\n            System.out.println(sb.toString());\n        }\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "3\na*b*c*\n***abc\nleet**cod*e",
+        "expected": "\nabc\nlecoe"
+      },
+      {
+        "input": "2\nhello\na**b",
+        "expected": "hello\nb"
+      }
+    ]
   },
   {
     "id": "S20",
@@ -719,7 +1211,19 @@ window.PROBLEMS = [
         "expected": "136\n-1\n0"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            String s = sc.next();\n            List<Character> digits = new ArrayList<>();\n            for (char c : s.toCharArray()) if (Character.isDigit(c)) digits.add(c);\n            if (digits.isEmpty()) { System.out.println(-1); continue; }\n            Collections.sort(digits);\n            int firstNonZero = -1;\n            for (int i = 0; i < digits.size(); i++) {\n                if (digits.get(i) != '0') { firstNonZero = i; break; }\n            }\n            if (firstNonZero == -1) { System.out.println(0); continue; }\n            char tmp = digits.get(0);\n            digits.set(0, digits.get(firstNonZero));\n            digits.set(firstNonZero, tmp);\n            StringBuilder sb = new StringBuilder();\n            for (char c : digits) sb.append(c);\n            System.out.println(sb);\n        }\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int T = sc.nextInt();\n        while (T-- > 0) {\n            String s = sc.next();\n            List<Character> digits = new ArrayList<>();\n            for (char c : s.toCharArray()) if (Character.isDigit(c)) digits.add(c);\n            if (digits.isEmpty()) { System.out.println(-1); continue; }\n            Collections.sort(digits);\n            int firstNonZero = -1;\n            for (int i = 0; i < digits.size(); i++) {\n                if (digits.get(i) != '0') { firstNonZero = i; break; }\n            }\n            if (firstNonZero == -1) { System.out.println(0); continue; }\n            char tmp = digits.get(0);\n            digits.set(0, digits.get(firstNonZero));\n            digits.set(firstNonZero, tmp);\n            StringBuilder sb = new StringBuilder();\n            for (char c : digits) sb.append(c);\n            System.out.println(sb);\n        }\n    }\n}",
+    "difficulty": "Medium",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "3\n9001a\n000\nabc",
+        "expected": "1009\n0\n-1"
+      },
+      {
+        "input": "2\nz50301\n9900",
+        "expected": "10035\n9009"
+      }
+    ]
   },
   {
     "id": "S21",
@@ -736,7 +1240,23 @@ window.PROBLEMS = [
         "expected": "deabc"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int n = sc.nextInt();\n        int len = s.length();\n        int k = n % len;\n        System.out.println(s.substring(len - k) + s.substring(0, len - k));\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int n = sc.nextInt();\n        int len = s.length();\n        int k = n % len;\n        System.out.println(s.substring(len - k) + s.substring(0, len - k));\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "abcdef 6",
+        "expected": "abcdef"
+      },
+      {
+        "input": "hello 12",
+        "expected": "lohel"
+      },
+      {
+        "input": "java 0",
+        "expected": "java"
+      }
+    ]
   },
   {
     "id": "S22",
@@ -757,7 +1277,23 @@ window.PROBLEMS = [
         "expected": "26"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        char c = Character.toLowerCase(sc.next().charAt(0));\n        System.out.println(c - 'a' + 1);\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        char c = Character.toLowerCase(sc.next().charAt(0));\n        System.out.println(c - 'a' + 1);\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "M",
+        "expected": "13"
+      },
+      {
+        "input": "m",
+        "expected": "13"
+      },
+      {
+        "input": "z",
+        "expected": "26"
+      }
+    ]
   },
   {
     "id": "S23",
@@ -778,6 +1314,22 @@ window.PROBLEMS = [
         "expected": "No"
       }
     ],
-    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        Set<Character> set = new HashSet<>();\n        boolean unique = true;\n        for (char c : s.toCharArray()) {\n            if (!set.add(c)) { unique = false; break; }\n        }\n        System.out.println(unique ? \"Yes\" : \"No\");\n    }\n}"
+    "solution": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        Set<Character> set = new HashSet<>();\n        boolean unique = true;\n        for (char c : s.toCharArray()) {\n            if (!set.add(c)) { unique = false; break; }\n        }\n        System.out.println(unique ? \"Yes\" : \"No\");\n    }\n}",
+    "difficulty": "Easy",
+    "time_limit_ms": 2000,
+    "hidden_cases": [
+      {
+        "input": "0",
+        "expected": "Yes"
+      },
+      {
+        "input": "9876543210",
+        "expected": "Yes"
+      },
+      {
+        "input": "12345678901",
+        "expected": "No"
+      }
+    ]
   }
 ];

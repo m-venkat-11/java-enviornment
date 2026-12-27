@@ -1,18 +1,18 @@
-# HackerEarth 40 — Real-Time Java Practice Judge
+# JavaJudge Pro — Online Java Compiler & Coding Environment
 
-A static, GitHub Pages–ready online Java judge pre-loaded with **40 verified Matrices, Strings, and StringBuffer problems** from your HackerEarth PDFs, complete with real OpenJDK compilation, multi-test-case judging, custom input testing, and reference Java solutions.
+A CodeChef / HackerEarth–style Java coding environment and online judge pre-loaded with **40 verified Matrices, Strings, and StringBuffer problems** (including both visible Sample cases and Hidden judging suites), plus a **Problem Studio** for creating and testing your own problems.
 
-## Deploy to GitHub Pages (30 Seconds)
+## Live Usage (GitHub Pages — Zero Setup)
 
-1. Create a new public repository on GitHub (e.g. `java-practice-judge`).
-2. Upload **`index.html`**, **`problems.js`**, and **`README.md`** to the root of the repo.
-3. Go to **Settings → Pages → Branch: `main` / `(root)` → Save**.
-4. Open your live site at `https://<your-username>.github.io/java-practice-judge/`.
+Open the live GitHub Pages site (`https://m-venkat-11.github.io/java-enviornment/`) or open `index.html` directly:
 
-*(You can also double-click `index.html` directly on your PC — no server, no `.bat` file, and no Smart App Control warnings.)*
+- **▶ Run (`Ctrl + Enter`)**: Compiles and executes your Java code against custom `stdin`.
+- **🧪 Test Cases (`Ctrl + Shift + Enter`)**: Tests against all visible Sample Cases and your Custom Test Cases with line-by-line output diffs.
+- **🚀 Submit (`Ctrl + Alt + Enter`)**: Evaluates against ALL Sample + Hidden Test Cases, records your submission history, and tracks progress (`AC`, `WA`, `CE`, `RE`, `TLE`).
+- **+ Add Problem**: Built-in **Problem Studio** to design new problems (Statement, Constraints, Difficulty, Time Limit, Starter Code, Sample Cases, Hidden Cases), auto-generate/verify expected outputs from your Reference Solution, and import/export JSON or `problems.js`.
 
-## Compiler Backends (⚙ Engine Button)
+## Compiler Backends (Status Pill in Top Bar)
 
-* **Wandbox OpenJDK (Default):** Free, zero sign-up, no API key, real `javac` + `java` execution with exact `Main.java` line numbers.
-* **OnlineCompiler.io (Optional):** Up to 100,000 free runs/month on Java 25 if you paste a free API key in **⚙ Engine** (stored only in your browser's `localStorage`, never committed to GitHub).
-* **Local JDK (Optional):** Connect to `http://localhost:8765` if running a local JDK server.
+1. **Cloud OpenJDK 25 (Default on GitHub Pages):** Powered by Codapi (`api.codapi.org`) using an in-memory `javax.tools.JavaCompiler` judge runner that compiles once per run, isolates each test case in its own `ClassLoader`, enforces time limits, and reports exact clickable line diagnostics (with automatic failover to Wandbox OpenJDK 22).
+2. **Local JDK Server (Optional Offline Mode):** Run `node server.mjs` (Node.js 18+ with zero npm dependencies) and open `http://localhost:8765` to compile and judge directly against your PC's installed JDK (`javac` + `java`) with isolated OS subprocesses and local persistence in `custom-problems.json`.
+3. **OnlineCompiler.io (Optional):** Java 25 cloud runner with a personal API key stored only in your browser `localStorage`.
