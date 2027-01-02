@@ -1,0 +1,21 @@
+{
+  "name": "JavaDesk — Online Java Compiler & Coding Arena",
+  "short_name": "JavaDesk",
+  "description": "Zero-setup online OpenJDK 25 compiler, multi-tab Java scratchpad, and 40+ coding challenges with automated judging.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0f1c",
+  "theme_color": "#0a0f1c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

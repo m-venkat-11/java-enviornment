@@ -1,5 +1,9 @@
 node_modules/
 custom-problems.json
+.vercel
 *.log
 .DS_Store
 Thumbs.db
+
+.vercel
+.env*

@@ -1,9 +1,9 @@
 {
-  "name": "javaforge",
-  "version": "2.1.0",
-  "description": "JavaForge — Online Java Compiler Playground and CodeChef/HackerEarth-style Java Coding Arena",
+  "name": "javadesk",
+  "version": "2.2.0",
+  "description": "JavaDesk — Online Java Compiler & Coding Arena",
   "type": "module",
   "scripts": {
-    "start": "node server.mjs"
+    "local": "node scripts/local-server.mjs"
   }
 }

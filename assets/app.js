@@ -1,4 +1,4 @@
-/* JavaForge — Online Java Compiler Playground & Coding Arena Controller */
+/* JavaDesk — Online Java Compiler & Coding Arena Controller */
 (function () {
   "use strict";
 
@@ -16,7 +16,7 @@ public class Main {
     hello: {
       code: `public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello from JavaForge!");
+        System.out.println("Hello from JavaDesk!");
         System.out.println("Java Version: " + System.getProperty("java.version"));
     }
 }
@@ -191,11 +191,7 @@ public class Main {
   let revealHiddenResults = false;
   let revealHiddenInDesc = false;
 
-  let appMode = location.hash === "#compiler"
-    ? "compiler"
-    : location.hash === "#arena"
-    ? "arena"
-    : localStorage.getItem(STORAGE_KEYS.appMode) || "arena";
+  let appMode = location.hash === "#arena" ? "arena" : "compiler";
 
   let pgFiles = safeParse(STORAGE_KEYS.pgFiles, null);
   if (!Array.isArray(pgFiles) || !pgFiles.length) {
@@ -261,6 +257,15 @@ public class Main {
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function escJs(s) {
+    return String(s ?? "")
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
   }
 
   function formatInlineCode(s) {
@@ -356,15 +361,52 @@ public class Main {
     showToast(`Auto-close brackets: ${autoCloseEnabled ? "ON" : "OFF"}`);
   };
 
+  async function decodePayload(encoded) {
+    if (!encoded) return "";
+    if (encoded.startsWith("GZ_")) {
+      const bin = atob(encoded.slice(3));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (typeof DecompressionStream !== "undefined") {
+        const ds = new DecompressionStream("gzip");
+        const stream = new Blob([bytes]).stream().pipeThrough(ds);
+        return await new Response(stream).text();
+      }
+      return "";
+    }
+    if (encoded.startsWith("B6_")) return fromB64(encoded.slice(3));
+    return fromB64(encoded);
+  }
+
+  function updateCursorPill(inst, elId) {
+    const el = document.getElementById(elId);
+    if (!el || !inst) return;
+    const c = inst.getCursor();
+    el.textContent = `Ln ${c.line + 1}, Col ${c.ch + 1}`;
+  }
+
   function attachSmartBrackets(cm) {
     cm.on("beforeChange", (inst, change) => {
       if (!autoCloseEnabled || change.origin !== "+input" || change.text.length !== 1) return;
       const ch = change.text[0];
+      const isSingleCaret = change.from.line === change.to.line && change.from.ch === change.to.ch;
+      const nextChar = inst.getRange(change.to, { line: change.to.line, ch: change.to.ch + 1 });
+      const prevChar = change.from.ch > 0
+        ? inst.getRange({ line: change.from.line, ch: change.from.ch - 1 }, change.from)
+        : "";
+
+      // Skip over an existing closing bracket/quote (unless escaped like \")
+      const isClosingOrQuote = ch === ")" || ch === "]" || ch === "}" || ch === '"' || ch === "'";
+      if (isSingleCaret && isClosingOrQuote && nextChar === ch && prevChar !== "\\") {
+        change.update(change.from, { line: change.to.line, ch: change.to.ch + 1 }, [ch], "+autoclose-skip");
+        return;
+      }
+
       const closeCh = BRACKET_PAIRS[ch];
       if (!closeCh) return;
 
       // Surround selected text cleanly
-      if (change.from.line !== change.to.line || change.from.ch !== change.to.ch) {
+      if (!isSingleCaret) {
         const selected = inst.getRange(change.from, change.to);
         if (selected.length > 0 && !selected.includes("\n")) {
           change.update(change.from, change.to, [ch + selected + closeCh], "+autoclose-wrap");
@@ -372,12 +414,7 @@ public class Main {
         return;
       }
 
-      const nextChar = inst.getRange(change.to, { line: change.to.line, ch: change.to.ch + 1 });
-      const prevChar = change.from.ch > 0
-        ? inst.getRange({ line: change.from.line, ch: change.from.ch - 1 }, change.from)
-        : "";
-
-      if ((ch === '"' || ch === "'") && (/[A-Za-z0-9_\\]/.test(prevChar) || nextChar === ch)) {
+      if ((ch === '"' || ch === "'") && /[A-Za-z0-9_\\]/.test(prevChar)) {
         return;
       }
       if (nextChar === "" || /^[\s)\]},;]$/.test(nextChar)) {
@@ -388,19 +425,6 @@ public class Main {
     cm.on("change", (inst, change) => {
       if (change.origin === "+autoclose" && change.text.length === 1 && change.text[0].length === 2) {
         inst.setCursor({ line: change.from.line, ch: change.from.ch + 1 });
-      }
-    });
-
-    cm.on("keydown", (inst, e) => {
-      if (!autoCloseEnabled || e.ctrlKey || e.metaKey || e.altKey) return;
-      const ch = e.key;
-      if (ch !== ")" && ch !== "]" && ch !== "}" && ch !== '"' && ch !== "'") return;
-      if (inst.somethingSelected()) return;
-      const cur = inst.getCursor();
-      const nextChar = inst.getRange(cur, { line: cur.line, ch: cur.ch + 1 });
-      if (nextChar === ch) {
-        e.preventDefault();
-        inst.setCursor({ line: cur.line, ch: cur.ch + 1 });
       }
     });
   }
@@ -460,11 +484,14 @@ public class Main {
         }
       });
       attachSmartBrackets(cmEditor);
-      cmEditor.on("change", () => {
+      cmEditor.on("cursorActivity", (inst) => updateCursorPill(inst, "arenaCursorPos"));
+      cmEditor.on("change", (_inst, change) => {
         clearErrorMarkers();
         const code = cmEditor.getValue();
         updateFileBadge(code);
-        if (current) localStorage.setItem(STORAGE_KEYS.codePrefix + current.id, code);
+        if (current && change?.origin !== "setValue") {
+          localStorage.setItem(STORAGE_KEYS.codePrefix + current.id, code);
+        }
       });
       applyFontSize();
     } else {
@@ -734,7 +761,7 @@ public class Main {
   }
 
   // ---------- Java Execution Backends ----------
-  function buildJudgeRunnerSource(entryHint, timeLimitMs) {
+  function buildJudgeRunnerSource(entryHint, timeLimitMs, startIdx = 0) {
     return `import javax.tools.*;
 import java.io.*;
 import java.lang.reflect.*;
@@ -742,6 +769,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+import java.util.zip.GZIPOutputStream;
 
 public class __JudgeRunner {
     static volatile boolean expectedExit = false;
@@ -779,8 +807,62 @@ public class __JudgeRunner {
         }
     }
 
-    static String b64(String s) {
-        return Base64.getEncoder().encodeToString((s == null ? "" : s).getBytes(StandardCharsets.UTF_8));
+    static String encodePayload(String s) {
+        byte[] raw = (s == null ? "" : s).getBytes(StandardCharsets.UTF_8);
+        if (raw.length > 140) {
+            try {
+                ByteArrayOutputStream gzBuf = new ByteArrayOutputStream();
+                try (GZIPOutputStream gz = new GZIPOutputStream(gzBuf)) {
+                    gz.write(raw);
+                }
+                byte[] gzBytes = gzBuf.toByteArray();
+                if (gzBytes.length < raw.length) {
+                    return "GZ_" + Base64.getEncoder().encodeToString(gzBytes);
+                }
+            } catch (IOException ignored) {}
+        }
+        return "B6_" + Base64.getEncoder().encodeToString(raw);
+    }
+
+    static String fitPayload(String s, int maxEncodedLen) {
+        String enc = encodePayload(s);
+        if (enc.length() <= maxEncodedLen) return enc;
+        String suffix = "\\n...[truncated to fit cloud output limit]";
+        int lo = 0, hi = s.length();
+        while (lo < hi) {
+            int mid = (lo + hi + 1) >>> 1;
+            if (encodePayload(s.substring(0, mid) + suffix).length() <= maxEncodedLen) lo = mid;
+            else hi = mid - 1;
+        }
+        return encodePayload(s.substring(0, lo) + suffix);
+    }
+
+    static String formatThrowable(Throwable t) {
+        if (t == null) return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append(t.toString());
+        StackTraceElement[] st = t.getStackTrace();
+        int shown = 0;
+        int skippedInternal = 0;
+        for (StackTraceElement el : st) {
+            String cls = el.getClassName();
+            if (cls.startsWith("__JudgeRunner") || cls.startsWith("jdk.internal.reflect") || cls.equals("java.lang.reflect.Method") || cls.equals("java.lang.Thread")) {
+                skippedInternal++;
+                continue;
+            }
+            if (shown < 24) {
+                sb.append("\\n\\tat ").append(el.toString());
+                shown++;
+            } else {
+                break;
+            }
+        }
+        int remaining = st.length - shown - skippedInternal;
+        if (remaining > 0) sb.append("\\n\\t... ").append(remaining).append(" more frames");
+        if (t.getCause() != null && t.getCause() != t) {
+            sb.append("\\nCaused by: ").append(t.getCause().toString());
+        }
+        return sb.toString();
     }
 
     public static void main(String[] args) throws Exception {
@@ -789,7 +871,7 @@ public class __JudgeRunner {
                 long ms = (System.nanoTime() - activeStartNs) / 1_000_000L;
                 String o = activeOut.text();
                 String e = (activeErr != null ? activeErr.text() : "") + "\\n[Program terminated via System.exit()]";
-                origOut.println("===CASE:" + activeCase + ":OK:" + ms + ":" + b64(o) + ":" + b64(e.trim()) + ":END===");
+                origOut.println("===CASE:" + activeCase + ":OK:" + ms + ":" + fitPayload(o, 2600) + ":" + fitPayload(e.trim(), 700) + ":END===");
                 origOut.println("===SYSEXIT===");
                 origOut.flush();
             }
@@ -798,6 +880,7 @@ public class __JudgeRunner {
         String src = Files.readString(Paths.get("UserCode.java"), StandardCharsets.UTF_8);
         String entryHint = "${entryHint}";
         long timeLimitMs = ${Math.max(250, Math.min(5000, timeLimitMs || 2000))};
+        int startIdx = ${startIdx};
 
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         DiagnosticCollector<JavaFileObject> diags = new DiagnosticCollector<>();
@@ -836,8 +919,9 @@ public class __JudgeRunner {
         List<String> lines = Files.readAllLines(Paths.get("Inputs.txt"), StandardCharsets.UTF_8);
         PrintStream origErr = System.err;
         InputStream origIn = System.in;
+        int totalEmitted = 0;
 
-        for (int i = 0; i < lines.size(); i++) {
+        for (int i = startIdx; i < lines.size(); i++) {
             String rawLine = lines.get(i).trim();
             if (rawLine.isEmpty()) continue;
             if (rawLine.startsWith("B64:")) rawLine = rawLine.substring(4);
@@ -887,8 +971,8 @@ public class __JudgeRunner {
             final String runCls = target;
             final Method runMethod = entryMethod;
             final boolean runInst = needsInstance;
-            CappedStream outBuf = new CappedStream(131072);
-            CappedStream errBuf = new CappedStream(32768);
+            CappedStream outBuf = new CappedStream(65536);
+            CappedStream errBuf = new CappedStream(16384);
             activeCase = i;
             activeOut = outBuf;
             activeErr = errBuf;
@@ -930,17 +1014,21 @@ public class __JudgeRunner {
             boolean tle = th.isAlive();
             if (tle) th.interrupt();
             String status = tle ? "TLE" : (thrown[0] != null ? "RE" : "OK");
-            String errText = "";
-            if (thrown[0] != null) {
-                StringWriter sw2 = new StringWriter();
-                thrown[0].printStackTrace(new PrintWriter(sw2));
-                errText = sw2.toString();
-            } else {
-                errText = errBuf.text();
-            }
+            String errText = thrown[0] != null ? formatThrowable(thrown[0]) : errBuf.text();
             activeCase = -1;
-            origOut.println("===CASE:" + i + ":" + status + ":" + ms + ":" + b64(outBuf.text()) + ":" + b64(errText) + ":END===");
+
+            String outEnc = fitPayload(outBuf.text(), 2800);
+            String errEnc = fitPayload(errText, 750);
+            String lineOut = "===CASE:" + i + ":" + status + ":" + ms + ":" + outEnc + ":" + errEnc + ":END===";
+            if (i > startIdx && totalEmitted + lineOut.length() > 3650) {
+                origOut.println("===MORE:" + i + "===");
+                origOut.flush();
+                expectedExit = true;
+                return;
+            }
+            origOut.println(lineOut);
             origOut.flush();
+            totalEmitted += lineOut.length() + 1;
             if (tle) {
                 expectedExit = true;
                 System.exit(0);
@@ -966,7 +1054,7 @@ public class __JudgeRunner {
       .trim();
   }
 
-  function parseRunnerOutput(stdout, stderr, cases) {
+  async function parseRunnerOutput(stdout, stderr, cases, startIdx = 0) {
     const out = stdout || "";
     const ceMatch = out.match(/===CE_BEGIN===\r?\n([\s\S]*?)===CE_END===/);
     if (ceMatch) {
@@ -983,15 +1071,15 @@ public class __JudgeRunner {
       return { compiled: false, errors, compileError: raw, results: [] };
     }
 
-    const caseRegex = /^===CASE:(\d+):(OK|RE|TLE):(\d+):([A-Za-z0-9+/=]*):([A-Za-z0-9+/=]*):END===\r?$/gm;
+    const caseRegex = /^===CASE:(\d+):(OK|RE|TLE):(\d+):([^:\r\n]*):([^:\r\n]*):END===\r?$/gm;
     const parsed = new Map();
     let m;
     while ((m = caseRegex.exec(out)) !== null) {
       const idx = parseInt(m[1], 10);
       const st = m[2];
       const ms = parseInt(m[3], 10);
-      const caseOut = fromB64(m[4]);
-      const caseErr = cleanStackTrace(fromB64(m[5]));
+      const caseOut = await decodePayload(m[4]);
+      const caseErr = cleanStackTrace(await decodePayload(m[5]));
       parsed.set(idx, { st, ms, caseOut, caseErr });
     }
 
@@ -1004,16 +1092,18 @@ public class __JudgeRunner {
       };
     }
 
+    const moreMatch = out.match(/===MORE:(\d+)===/);
+    const nextMoreIdx = moreMatch ? parseInt(moreMatch[1], 10) : null;
     const sysExitHit = out.includes("===SYSEXIT===");
     const results = [];
-    for (let i = 0; i < cases.length; i++) {
+    for (let i = startIdx; i < cases.length; i++) {
       const c = cases[i];
       const p = parsed.get(i);
       if (!p) {
         results.push({
           index: i + 1,
           isHidden: !!c.isHidden,
-          status: sysExitHit ? "SKIPPED" : "TLE",
+          status: sysExitHit || nextMoreIdx !== null ? "SKIPPED" : "TLE",
           time_ms: 0,
           input: c.input,
           output: "",
@@ -1044,12 +1134,12 @@ public class __JudgeRunner {
       });
     }
 
-    return { compiled: true, errors: [], compileError: "", results, sysExitHit };
+    return { compiled: true, errors: [], compileError: "", results, sysExitHit, nextMoreIdx };
   }
 
-  async function executeCodapi(code, cases, timeLimitMs) {
+  async function executeCodapi(code, cases, timeLimitMs, startIdx = 0) {
     const entryHint = detectEntryClass(code);
-    const runnerSrc = buildJudgeRunnerSource(entryHint, timeLimitMs);
+    const runnerSrc = buildJudgeRunnerSource(entryHint, timeLimitMs, startIdx);
     const inputsTxt = cases.map((c) => "B64:" + toB64(c.input || "")).join("\n");
 
     const t0 = performance.now();
@@ -1070,25 +1160,33 @@ public class __JudgeRunner {
     const data = await res.json();
     const wallMs = Math.round(performance.now() - t0);
 
-    const parsed = parseRunnerOutput(data.stdout, data.stderr, cases);
-    // If user code triggered System.exit() mid-batch and some cases were skipped, run remaining cases in a fresh batch!
-    if (parsed.compiled && parsed.sysExitHit) {
+    const parsed = await parseRunnerOutput(data.stdout, data.stderr, cases, startIdx);
+    if (parsed.compiled && parsed.nextMoreIdx !== null && parsed.nextMoreIdx < cases.length) {
+      const subRes = await executeCodapi(code, cases, timeLimitMs, parsed.nextMoreIdx);
+      if (subRes.compiled) {
+        const offset = parsed.nextMoreIdx - startIdx;
+        subRes.results.forEach((r, k) => {
+          parsed.results[offset + k] = r;
+        });
+        parsed.wallMs = wallMs + subRes.wallMs;
+      }
+    } else if (parsed.compiled && parsed.sysExitHit) {
       const remainingIndices = [];
       for (let i = 0; i < parsed.results.length; i++) {
-        if (parsed.results[i].status === "SKIPPED") remainingIndices.push(i);
+        if (parsed.results[i].status === "SKIPPED") remainingIndices.push(startIdx + i);
       }
-      if (remainingIndices.length > 0 && remainingIndices.length < cases.length) {
+      if (remainingIndices.length > 0 && remainingIndices.length < cases.length - startIdx) {
         const subCases = remainingIndices.map((idx) => cases[idx]);
-        const subRes = await executeCodapi(code, subCases, timeLimitMs);
+        const subRes = await executeCodapi(code, subCases, timeLimitMs, 0);
         if (subRes.compiled) {
           remainingIndices.forEach((origIdx, k) => {
-            parsed.results[origIdx] = { ...subRes.results[k], index: origIdx + 1 };
+            parsed.results[origIdx - startIdx] = { ...subRes.results[k], index: origIdx + 1 };
           });
         }
       }
     }
 
-    return { ...parsed, engineUsed: "Cloud OpenJDK 25 (Codapi)", wallMs };
+    return { ...parsed, engineUsed: "Cloud OpenJDK 25 (Codapi)", wallMs: parsed.wallMs || wallMs };
   }
 
   function parseJavacErrors(errText) {
@@ -1422,7 +1520,7 @@ public class __JudgeRunner {
         <div class="verdict-banner wa"><span>Execution Error</span></div>
         <div class="tc-detail-card">
           <pre class="box" style="color:var(--red);margin:0;">${esc(err.message)}</pre>
-          <p class="hint" style="margin-bottom:0;">Check your internet connection or click the compiler status pill in the top bar to switch engines / run <code>node server.mjs</code> locally.</p>
+          <p class="hint" style="margin-bottom:0;">Check your internet connection or click the compiler status pill in the top bar to switch engines / run <code>npm run local</code> locally.</p>
         </div>
       `;
     } finally {
@@ -1913,14 +2011,16 @@ public class __JudgeRunner {
 
     const act = document.getElementById("paneHeaderActions");
     if (current.isCustom) {
+      const eid = escJs(current.id);
       act.innerHTML = `
-        <button class="mini-btn" onclick="openProblemStudio('${esc(current.id)}', false)">✏ Edit</button>
-        <button class="mini-btn" onclick="openProblemStudio('${esc(current.id)}', true)">⧉ Clone</button>
-        <button class="mini-btn btn-danger" onclick="deleteCustomProblem('${esc(current.id)}')">🗑</button>
+        <button class="mini-btn" onclick="openProblemStudio('${eid}', false)">✏ Edit</button>
+        <button class="mini-btn" onclick="openProblemStudio('${eid}', true)">⧉ Clone</button>
+        <button class="mini-btn btn-danger" onclick="deleteCustomProblem('${eid}')">🗑</button>
       `;
     } else {
+      const eid = escJs(current.id);
       act.innerHTML = `
-        <button class="mini-btn" onclick="openProblemStudio('${esc(current.id)}', true)" title="Duplicate into a customizable new problem">⧉ Customize / Clone</button>
+        <button class="mini-btn" onclick="openProblemStudio('${eid}', true)" title="Duplicate into a customizable new problem">⧉ Customize / Clone</button>
       `;
     }
   }
@@ -2283,10 +2383,12 @@ public class __JudgeRunner {
     const allInputs = [
       ...studioSamples.map((tc, i) => ({ kind: "sample", i, input: tc.input, expected: tc.expected })),
       ...studioHidden.map((tc, i) => ({ kind: "hidden", i, input: tc.input, expected: tc.expected }))
-    ].filter((x) => x.input.trim() !== "" || x.expected.trim() !== "");
+    ];
+    const nonBlank = allInputs.filter((x) => x.input.trim() !== "" || x.expected.trim() !== "");
+    const toVerify = nonBlank.length ? nonBlank : allInputs.slice(0, 1);
 
-    if (!allInputs.length) {
-      errBox.textContent = "Add at least one test case input first.";
+    if (!toVerify.length) {
+      errBox.textContent = "Add at least one test case first.";
       return;
     }
 
@@ -2298,7 +2400,7 @@ public class __JudgeRunner {
       const tl = parseInt(document.getElementById("stTimeLimit").value || "2000", 10);
       const outcome = await compileAndRun(
         sol,
-        allInputs.map((x) => ({ input: x.input, expected: null })),
+        toVerify.map((x) => ({ input: x.input, expected: null })),
         tl
       );
 
@@ -2311,7 +2413,7 @@ public class __JudgeRunner {
       let updated = 0;
       const runErrors = [];
       outcome.results.forEach((r, idx) => {
-        const meta = allInputs[idx];
+        const meta = toVerify[idx];
         const targetArr = meta.kind === "sample" ? studioSamples : studioHidden;
         const label = `${meta.kind === "sample" ? "Sample" : "Hidden"} #${meta.i + 1}`;
         if (r.status === "TLE") {
@@ -2335,9 +2437,9 @@ public class __JudgeRunner {
       renderStudioCaseLists();
       if (runErrors.length) {
         errBox.textContent = runErrors[0];
-        showToast(`Verified ${allInputs.length} case(s): ${filled} filled, ${updated} updated, ${runErrors.length} error(s)`);
+        showToast(`Verified ${toVerify.length} case(s): ${filled} filled, ${updated} updated, ${runErrors.length} error(s)`);
       } else {
-        showToast(`Verified ${allInputs.length} case(s): ${filled} filled, ${updated} updated`);
+        showToast(`Verified ${toVerify.length} case(s): ${filled} filled, ${updated} updated`);
       }
     } catch (e) {
       errBox.textContent = "Verification failed: " + e.message;
@@ -2447,14 +2549,14 @@ public class __JudgeRunner {
 
   window.downloadProblemsJson = function (scope) {
     const data = scope === "custom" ? customProblems : allProblems();
-    downloadBlob(`javajudge-problems-${scope}.json`, JSON.stringify(data, null, 2));
+    downloadBlob(`javadesk-problems-${scope}.json`, JSON.stringify(data, null, 2));
     closeModal("modalExportBg");
     showToast(`Downloaded ${data.length} problem(s)`);
   };
 
   window.downloadProblemsJs = function () {
     const all = allProblems().map(({ isCustom, ...rest }) => rest);
-    const js = `// Verified dataset: ${all.length} JavaForge problems with sample & hidden test suites\nwindow.PROBLEMS = ${JSON.stringify(all, null, 2)};\n`;
+    const js = `// Verified dataset: ${all.length} JavaDesk problems with sample & hidden test suites\nwindow.PROBLEMS = ${JSON.stringify(all, null, 2)};\n`;
     downloadBlob("problems.js", js, "application/javascript");
     closeModal("modalExportBg");
     showToast(`Downloaded problems.js (${all.length} problems)`);
@@ -2488,7 +2590,7 @@ public class __JudgeRunner {
 
   function updatePgFileBadge(code) {
     const cls = detectEntryClass(code);
-    document.getElementById("pgFileBadge").textContent = cls + ".java";
+    document.getElementById("pgFileBadge").textContent = "Class: " + cls;
   }
 
   function clearPgErrorMarkers() {
@@ -2518,14 +2620,145 @@ public class __JudgeRunner {
     pgEditor.scrollIntoView({ line: ln, ch }, 100);
   };
 
+  let pgFileModalMode = "new";
+  let pgFileModalTargetId = null;
+
+  function sanitizeJavaBaseName(raw) {
+    let base = String(raw || "").trim();
+    if (base.toLowerCase().endsWith(".java")) base = base.slice(0, -5).trim();
+    return base;
+  }
+
+  function updatePgFileModalPreview() {
+    const raw = document.getElementById("pgFileNameInput").value;
+    const base = sanitizeJavaBaseName(raw);
+    const prev = document.getElementById("pgFileModalPreview");
+    const sync = document.getElementById("pgSyncClassChk").checked;
+    if (!base) {
+      prev.innerHTML = `Enter a class/file name like <code>Calculator</code> or <code>MatrixOps.java</code>.`;
+      return;
+    }
+    prev.innerHTML = pgFileModalMode === "new"
+      ? `Will create <code>${esc(base)}.java</code>${sync ? ` with <code>public class ${esc(base)}</code>` : ""}.`
+      : `Will rename file to <code>${esc(base)}.java</code>${sync ? ` and update class to <code>${esc(base)}</code>` : ""}.`;
+  }
+
+  function replaceTopClassName(code, oldBase, newBase) {
+    if (!oldBase || !newBase || oldBase === newBase) return code;
+    const reExplicit = new RegExp(`(\\b(?:public\\s+|final\\s+)*class\\s+)${oldBase.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}\\b`);
+    if (reExplicit.test(code)) return code.replace(reExplicit, `$1${newBase}`);
+    const detected = detectEntryClass(code);
+    if (detected) {
+      const reAny = new RegExp(`(\\b(?:public\\s+|final\\s+)*class\\s+)${detected.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}\\b`);
+      if (reAny.test(code)) return code.replace(reAny, `$1${newBase}`);
+    }
+    return code;
+  }
+
+  window.openPgFileModal = function (mode = "new", targetId = null) {
+    pgFileModalMode = mode === "rename" ? "rename" : "new";
+    const active = getActivePgFile();
+    pgFileModalTargetId = targetId || active?.id || null;
+    const targetFile = pgFiles.find((f) => f.id === pgFileModalTargetId) || active;
+
+    document.getElementById("pgFileModalError").textContent = "";
+    const inp = document.getElementById("pgFileNameInput");
+    const syncChk = document.getElementById("pgSyncClassChk");
+    syncChk.checked = true;
+
+    if (pgFileModalMode === "rename" && targetFile) {
+      document.getElementById("pgFileModalTitle").textContent = `Rename "${targetFile.name}"`;
+      document.getElementById("pgFileModalSaveBtn").textContent = "Rename File";
+      inp.value = sanitizeJavaBaseName(targetFile.name);
+    } else {
+      document.getElementById("pgFileModalTitle").textContent = "Create New Java File";
+      document.getElementById("pgFileModalSaveBtn").textContent = "Create File";
+      let idx = pgFiles.length + 1;
+      while (pgFiles.some((f) => f.name.toLowerCase() === `program${idx}.java`)) idx++;
+      inp.value = `Program${idx}`;
+    }
+
+    updatePgFileModalPreview();
+    document.getElementById("modalPgFileBg").style.display = "grid";
+    setTimeout(() => {
+      inp.focus();
+      inp.select();
+    }, 20);
+  };
+
+  window.submitPgFileModal = function () {
+    const raw = document.getElementById("pgFileNameInput").value;
+    const base = sanitizeJavaBaseName(raw);
+    const errBox = document.getElementById("pgFileModalError");
+    const syncClass = document.getElementById("pgSyncClassChk").checked;
+    errBox.textContent = "";
+
+    if (!base) {
+      errBox.textContent = "Please enter a file name.";
+      return;
+    }
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(base)) {
+      errBox.textContent = "Use a valid Java identifier: start with a letter or '_', followed by letters, digits, or '_'.";
+      return;
+    }
+    const newName = `${base}.java`;
+
+    if (pgFileModalMode === "new") {
+      if (pgFiles.some((f) => f.name.toLowerCase() === newName.toLowerCase())) {
+        errBox.textContent = `A file named "${newName}" already exists.`;
+        return;
+      }
+      pgSaveFiles();
+      const className = syncClass ? base : "Main";
+      const file = {
+        id: "pg_" + Date.now(),
+        name: newName,
+        code: `import java.util.*;\n\npublic class ${className} {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println("Hello from ${newName}!");\n    }\n}\n`,
+        stdin: ""
+      };
+      pgFiles.push(file);
+      pgActiveId = file.id;
+      localStorage.setItem(STORAGE_KEYS.pgFiles, JSON.stringify(pgFiles));
+      localStorage.setItem(STORAGE_KEYS.pgActive, pgActiveId);
+      setPgCode(file.code);
+      document.getElementById("pgStdin").value = "";
+      renderPgTabs();
+      closeModal("modalPgFileBg");
+      showToast(`Created ${newName}`);
+      return;
+    }
+
+    const target = pgFiles.find((f) => f.id === pgFileModalTargetId);
+    if (!target) {
+      closeModal("modalPgFileBg");
+      return;
+    }
+    if (pgFiles.some((f) => f.id !== target.id && f.name.toLowerCase() === newName.toLowerCase())) {
+      errBox.textContent = `Another tab is already named "${newName}".`;
+      return;
+    }
+
+    const oldBase = sanitizeJavaBaseName(target.name);
+    if (target.id === pgActiveId) pgSaveFiles();
+    target.name = newName;
+    if (syncClass) {
+      target.code = replaceTopClassName(target.code || "", oldBase, base);
+    }
+    localStorage.setItem(STORAGE_KEYS.pgFiles, JSON.stringify(pgFiles));
+    if (target.id === pgActiveId) setPgCode(target.code);
+    renderPgTabs();
+    closeModal("modalPgFileBg");
+    showToast(`Renamed to ${newName}`);
+  };
+
   function renderPgTabs() {
     const container = document.getElementById("pgFileTabs");
     container.innerHTML = pgFiles
       .map(
         (f) => `
-      <div class="pg-file-tab ${f.id === pgActiveId ? "active" : ""}" onclick="pgSelectFile('${esc(f.id)}')" ondblclick="pgRenameFile('${esc(f.id)}')" title="Click to switch, double-click to rename">
+      <div class="pg-file-tab ${f.id === pgActiveId ? "active" : ""}" onclick="pgSelectFile('${escJs(f.id)}')" ondblclick="openPgFileModal('rename', '${escJs(f.id)}')" title="Click to switch, double-click to rename">
         <span>${esc(f.name)}</span>
-        ${pgFiles.length > 1 ? `<span class="pg-tab-close" onclick="event.stopPropagation(); pgDeleteFile('${esc(f.id)}')" title="Close file">✕</span>` : ""}
+        ${pgFiles.length > 1 ? `<span class="pg-tab-close" onclick="event.stopPropagation(); pgDeleteFile('${escJs(f.id)}')" title="Close file">✕</span>` : ""}
       </div>
     `
       )
@@ -2543,32 +2776,11 @@ public class __JudgeRunner {
   };
 
   window.pgNewFile = function () {
-    pgSaveFiles();
-    let idx = pgFiles.length + 1;
-    while (pgFiles.some((f) => f.name === `Program${idx}.java`)) idx++;
-    const file = {
-      id: "pg_" + Date.now(),
-      name: `Program${idx}.java`,
-      code: PLAYGROUND_TEMPLATES.hello.code,
-      stdin: ""
-    };
-    pgFiles.push(file);
-    pgActiveId = file.id;
-    localStorage.setItem(STORAGE_KEYS.pgFiles, JSON.stringify(pgFiles));
-    localStorage.setItem(STORAGE_KEYS.pgActive, pgActiveId);
-    setPgCode(file.code);
-    document.getElementById("pgStdin").value = "";
-    renderPgTabs();
+    openPgFileModal("new");
   };
 
   window.pgRenameFile = function (id) {
-    const f = pgFiles.find((x) => x.id === id);
-    if (!f) return;
-    const next = prompt("Rename program tab:", f.name);
-    if (!next || !next.trim()) return;
-    f.name = next.trim().endsWith(".java") ? next.trim() : next.trim() + ".java";
-    pgSaveFiles();
-    renderPgTabs();
+    openPgFileModal("rename", id);
   };
 
   window.pgDeleteFile = function (id) {
@@ -2589,7 +2801,10 @@ public class __JudgeRunner {
     const sel = document.getElementById("pgTemplateSelect");
     if (!key || !PLAYGROUND_TEMPLATES[key]) return;
     const t = PLAYGROUND_TEMPLATES[key];
-    setPgCode(t.code);
+    const active = getActivePgFile();
+    const base = sanitizeJavaBaseName(active?.name || "Main") || "Main";
+    const adaptedCode = replaceTopClassName(t.code, "Main", base);
+    setPgCode(adaptedCode);
     document.getElementById("pgStdin").value = t.stdin || "";
     pgSaveFiles();
     sel.value = "";
@@ -2597,8 +2812,10 @@ public class __JudgeRunner {
   };
 
   window.pgResetCurrentFile = function () {
-    const tmpl = PLAYGROUND_TEMPLATES.hello.code;
-    if (getPgCode().trim() !== tmpl.trim() && !confirm("Reset this program back to Hello World?")) return;
+    const active = getActivePgFile();
+    const base = sanitizeJavaBaseName(active?.name || "Main") || "Main";
+    const tmpl = replaceTopClassName(PLAYGROUND_TEMPLATES.hello.code, "Main", base);
+    if (getPgCode().trim() !== tmpl.trim() && !confirm(`Reset ${active?.name || "file"} back to starter template?`)) return;
     setPgCode(tmpl);
     pgSaveFiles();
   };
@@ -2614,9 +2831,10 @@ public class __JudgeRunner {
 
   window.pgDownloadJava = function () {
     const code = getPgCode();
-    const cls = detectEntryClass(code);
-    downloadBlob(`${cls}.java`, code, "text/x-java-source");
-    showToast(`Downloaded ${cls}.java`);
+    const active = getActivePgFile();
+    const fileName = active?.name || `${detectEntryClass(code)}.java`;
+    downloadBlob(fileName, code, "text/x-java-source");
+    showToast(`Downloaded ${fileName}`);
   };
 
   window.pgCopyOutput = async function () {
@@ -2751,11 +2969,12 @@ public class __JudgeRunner {
         }
       });
       attachSmartBrackets(pgEditor);
-      pgEditor.on("change", () => {
+      pgEditor.on("cursorActivity", (inst) => updateCursorPill(inst, "pgCursorPos"));
+      pgEditor.on("change", (_inst, change) => {
         clearPgErrorMarkers();
         const code = pgEditor.getValue();
         updatePgFileBadge(code);
-        pgSaveFiles();
+        if (change?.origin !== "setValue") pgSaveFiles();
       });
       applyFontSize();
     } else {
@@ -2840,10 +3059,10 @@ public class __JudgeRunner {
   }
 
   window.switchAppMode = function (mode) {
-    appMode = mode === "compiler" ? "compiler" : "arena";
+    appMode = mode === "arena" ? "arena" : "compiler";
     localStorage.setItem(STORAGE_KEYS.appMode, appMode);
     if (history.replaceState) {
-      history.replaceState(null, "", appMode === "compiler" ? "#compiler" : "#arena");
+      history.replaceState(null, "", appMode === "arena" ? "#arena" : "#compiler");
     }
 
     const isComp = appMode === "compiler";
@@ -2854,10 +3073,18 @@ public class __JudgeRunner {
     document.getElementById("btnToggleSidebar").style.display = isComp ? "none" : "inline-flex";
     document.getElementById("arenaHeaderNav").style.display = isComp ? "none" : "flex";
     document.getElementById("btnHeaderAddProb").style.display = isComp ? "none" : "inline-flex";
+    document.getElementById("totalBadge").textContent = isComp ? "OpenJDK 25" : `${allProblems().length} Problems`;
 
     setTimeout(() => {
-      if (isComp && pgEditor) pgEditor.refresh();
-      if (!isComp && cmEditor) cmEditor.refresh();
+      if (isComp && pgEditor) {
+        pgEditor.refresh();
+        updateCursorPill(pgEditor, "pgCursorPos");
+      }
+      if (!isComp && cmEditor) {
+        clampArenaWidths();
+        cmEditor.refresh();
+        updateCursorPill(cmEditor, "arenaCursorPos");
+      }
     }, 30);
   };
 
@@ -2923,12 +3150,28 @@ public class __JudgeRunner {
     }
   });
 
+  document.getElementById("pgFileNameInput").addEventListener("input", updatePgFileModalPreview);
+  document.getElementById("pgSyncClassChk").addEventListener("change", updatePgFileModalPreview);
+  document.getElementById("pgFileNameInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitPgFileModal();
+    }
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      ["modalSettingsBg", "modalStudioBg", "modalExportBg", "modalSubBg", "modalHelpBg"].forEach(closeModal);
+      ["modalSettingsBg", "modalStudioBg", "modalExportBg", "modalSubBg", "modalHelpBg", "modalPgFileBg"].forEach(closeModal);
       return;
     }
-    const modalOpen = ["modalSettingsBg", "modalStudioBg", "modalExportBg", "modalSubBg", "modalHelpBg"].some(
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      if (appMode === "compiler") pgSaveFiles();
+      else if (current) localStorage.setItem(STORAGE_KEYS.codePrefix + current.id, getCode());
+      showToast("Code saved locally");
+      return;
+    }
+    const modalOpen = ["modalSettingsBg", "modalStudioBg", "modalExportBg", "modalSubBg", "modalHelpBg", "modalPgFileBg"].some(
       (id) => document.getElementById(id).style.display === "grid"
     );
     if (!modalOpen && (e.ctrlKey || e.metaKey) && e.key === "Enter") {

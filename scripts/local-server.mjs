@@ -6,8 +6,9 @@ import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, "..");
 const PORT = parseInt(process.env.PORT || "8765", 10);
-const CUSTOM_PROBLEMS_FILE = path.join(__dirname, "custom-problems.json");
+const CUSTOM_PROBLEMS_FILE = path.join(ROOT_DIR, "custom-problems.json");
 const MAX_OUTPUT_BYTES = 262144;
 
 const MIME_TYPES = {
@@ -15,8 +16,11 @@ const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".svg": "image/svg+xml",
-  ".png": "image/png"
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".webp": "image/webp"
 };
 
 function testJavac(javacPath) {
@@ -94,11 +98,20 @@ function detectEntryClass(code) {
 }
 
 function parseJavacErrors(errText) {
+  const lines = String(errText || "").split(/\r?\n/);
   const errors = [];
-  for (const line of String(errText || "").split(/\r?\n/)) {
-    const m = line.match(/([^\\/:\s]+\.java):(\d+):\s*(?:error:\s*)?(.*)$/);
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/([^\\/:\s]+\.java):(\d+):\s*(?:error:\s*)?(.*)$/);
     if (m) {
-      errors.push({ line: parseInt(m[2], 10), col: 1, message: m[3] });
+      let col = 1;
+      for (let j = i + 1; j < Math.min(i + 4, lines.length); j++) {
+        const caretIdx = lines[j].indexOf("^");
+        if (caretIdx >= 0 && /^\s*\^/.test(lines[j])) {
+          col = caretIdx + 1;
+          break;
+        }
+      }
+      errors.push({ line: parseInt(m[2], 10), col, message: m[3] });
     }
   }
   return errors;
@@ -340,8 +353,12 @@ const server = http.createServer(async (req, res) => {
 
   // Static file serving
   let relPath = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
-  const absPath = path.resolve(__dirname, "." + relPath);
-  if (!absPath.startsWith(__dirname) || !fs.existsSync(absPath) || fs.statSync(absPath).isDirectory()) {
+  const absPath = path.resolve(ROOT_DIR, "." + relPath);
+  if (
+    (!absPath.startsWith(ROOT_DIR + path.sep) && absPath !== ROOT_DIR) ||
+    !fs.existsSync(absPath) ||
+    fs.statSync(absPath).isDirectory()
+  ) {
     res.writeHead(404, { "Content-Type": "text/plain" });
     res.end("Not found");
     return;
@@ -353,6 +370,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`JavaForge local server listening at http://localhost:${PORT}`);
+  console.log(`JavaDesk local server listening at http://localhost:${PORT}`);
   console.log(JDK ? `Detected JDK: ${JDK.version} (${JDK.javac})` : "WARNING: No JDK found in PATH or standard folders!");
 });
